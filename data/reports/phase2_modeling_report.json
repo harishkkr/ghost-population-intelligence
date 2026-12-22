@@ -1,0 +1,114 @@
+{
+  "generated_at_utc": "2026-12-21T16:34:32.734452+00:00",
+  "label_leakage_status": "STRICTLY_LABEL_FREE (reference_occupancy_isolated.csv not accessed)",
+  "fit_summary": {
+    "converged": true,
+    "optimizer_message": "CONVERGENCE: RELATIVE REDUCTION OF F <= FACTR*EPSMCH",
+    "iterations": 126,
+    "n_units_site_species_wave": 4800,
+    "n_observed_survey_species_rows": 52898,
+    "negative_penalized_loglik": 20822.7408,
+    "l2_penalty": 1.0,
+    "mean_psi_prior": 0.7645,
+    "mean_psi_posterior": 0.7645,
+    "mean_survey_p_observed": 0.2032,
+    "naive_unit_detection_rate": 0.6842
+  },
+  "wave_summary": [
+    {
+      "wave": "W0",
+      "units": 1200,
+      "naive_unit_detection_rate": 0.68,
+      "mean_psi_prior": 0.729,
+      "mean_psi_posterior": 0.7279,
+      "mean_effective_wave_p": 0.936,
+      "mean_survey_p": 0.2226,
+      "mean_posterior_uncertainty_std": 0.1033,
+      "zero_observed_survey_units": 0
+    },
+    {
+      "wave": "W1",
+      "units": 1200,
+      "naive_unit_detection_rate": 0.6808,
+      "mean_psi_prior": 0.747,
+      "mean_psi_posterior": 0.7471,
+      "mean_effective_wave_p": 0.9098,
+      "mean_survey_p": 0.1983,
+      "mean_posterior_uncertainty_std": 0.1165,
+      "zero_observed_survey_units": 0
+    },
+    {
+      "wave": "W2",
+      "units": 1200,
+      "naive_unit_detection_rate": 0.7142,
+      "mean_psi_prior": 0.8053,
+      "mean_psi_posterior": 0.8058,
+      "mean_effective_wave_p": 0.8838,
+      "mean_survey_p": 0.2044,
+      "mean_posterior_uncertainty_std": 0.1175,
+      "zero_observed_survey_units": 0
+    },
+    {
+      "wave": "W3",
+      "units": 1200,
+      "naive_unit_detection_rate": 0.6617,
+      "mean_psi_prior": 0.7767,
+      "mean_psi_posterior": 0.7771,
+      "mean_effective_wave_p": 0.8489,
+      "mean_survey_p": 0.1822,
+      "mean_posterior_uncertainty_std": 0.1423,
+      "zero_observed_survey_units": 0
+    }
+  ],
+  "w0_to_w3_ecological_status_counts": {
+    "persisting_detected": 794,
+    "ghost_candidate_low_detectability": 184,
+    "possible_local_loss_high_p": 128,
+    "likely_unoccupied_high_p": 70,
+    "uncertain_non_detection": 24
+  },
+  "illustrative_budget_selection": {
+    "budget": 40,
+    "selected_sites_count": 26,
+    "selected_total_cost": 40,
+    "selected_total_value": 116.3471
+  },
+  "region_summary": [
+    {
+      "region": "NORTH",
+      "n_sites": 40,
+      "total_audit_cost": 119,
+      "total_verification_value": 184.063409,
+      "mean_value_per_cost": 2.04790105,
+      "mean_psi_post_w3": 0.7473450775,
+      "mean_delta_psi_post": 0.0314680475,
+      "mean_effective_p_w3": 0.7448057625,
+      "total_ghost_candidates": 114,
+      "total_possible_losses": 36
+    },
+    {
+      "region": "CENTRAL",
+      "n_sites": 40,
+      "total_audit_cost": 132,
+      "total_verification_value": 135.208549,
+      "mean_value_per_cost": 1.312089925,
+      "mean_psi_post_w3": 0.7457251549999999,
+      "mean_delta_psi_post": -0.008913377499999993,
+      "mean_effective_p_w3": 0.8588119649999999,
+      "total_ghost_candidates": 59,
+      "total_possible_losses": 54
+    },
+    {
+      "region": "SOUTH",
+      "n_sites": 40,
+      "total_audit_cost": 122,
+      "total_verification_value": 62.388613,
+      "mean_value_per_cost": 0.660117675,
+      "mean_psi_post_w3": 0.8383483975000001,
+      "mean_delta_psi_post": 0.1250895475,
+      "mean_effective_p_w3": 0.9431233275,
+      "total_ghost_candidates": 11,
+      "total_possible_losses": 38
+    }
+  ]
+}

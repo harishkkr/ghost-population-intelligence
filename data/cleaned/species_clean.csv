@@ -1,0 +1,11 @@
+species_id,guild,audio_suitability,camera_suitability,conservation_weight,audio_suitability_raw,audio_suitability_flag_out_of_range,camera_suitability_raw,camera_suitability_flag_out_of_range
+SP01,canopy_bird,0.447,0.526,3.0,0.447,False,0.526,False
+SP02,ground_mammal,0.75,0.294,1.0,0.75,False,0.294,False
+SP03,amphibian,0.414,0.643,2.0,0.414,False,0.643,False
+SP04,nocturnal_mammal,0.317,0.411,4.0,0.317,False,0.411,False
+SP05,understory_bird,0.618,0.704,2.0,0.618,False,0.704,False
+SP06,canopy_bird,0.83,0.347,1.0,0.83,False,0.347,False
+SP07,ground_mammal,0.617,0.677,4.0,0.617,False,0.677,False
+SP08,amphibian,0.757,0.264,2.0,0.757,False,0.264,False
+SP09,nocturnal_mammal,0.29,0.556,3.0,0.29,False,0.556,False
+SP10,understory_bird,0.866,0.529,1.0,0.866,False,0.529,False

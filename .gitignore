@@ -1,0 +1,35 @@
+# Environments & Secrets
+.env
+.env.*
+*.pem
+*.key
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+.venv/
+venv/
+env/
+.pytest_cache/
+
+# Node / Frontend
+node_modules/
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+npm-debug.log*
+
+# Isolated Ground-Truth Labels (MUST NEVER BE COMMITTED)
+data/cleaned/reference_occupancy_isolated.csv
+**/reference_occupancy_isolated.csv
+datasets/reference_occupancy.csv
+
+# Duplicate raw staging folder (models live in frontend/public/assets/models/)
+assets/module/
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

@@ -1,0 +1,5 @@
+wave,units,naive_unit_detection_rate,mean_psi_prior,mean_psi_posterior,mean_effective_wave_p,mean_survey_p,mean_posterior_uncertainty_std,zero_observed_survey_units
+W0,1200,0.68,0.729,0.7279,0.936,0.2226,0.1033,0
+W1,1200,0.6808,0.747,0.7471,0.9098,0.1983,0.1165,0
+W2,1200,0.7142,0.8053,0.8058,0.8838,0.2044,0.1175,0
+W3,1200,0.6617,0.7767,0.7771,0.8489,0.1822,0.1423,0

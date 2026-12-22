@@ -1,0 +1,114 @@
+{
+  "note": "Naive detection rates are NOT occupancy estimates (psi). Observed non-detections do not imply species absence or extinction.",
+  "sites": {
+    "total_sites": 120,
+    "by_region": {
+      "CENTRAL": 40,
+      "NORTH": 40,
+      "SOUTH": 40
+    },
+    "audit_cost_summary": {
+      "min": 1.0,
+      "max": 5.0,
+      "total_if_all_audited": 373.0
+    }
+  },
+  "species": {
+    "total_species": 10,
+    "by_guild": {
+      "canopy_bird": 2,
+      "ground_mammal": 2,
+      "amphibian": 2,
+      "nocturnal_mammal": 2,
+      "understory_bird": 2
+    }
+  },
+  "surveys": {
+    "total_unique_surveys": 5760,
+    "by_wave": {
+      "W0": 1440,
+      "W1": 1440,
+      "W2": 1440,
+      "W3": 1440
+    },
+    "by_modality": {
+      "camera": 2880,
+      "audio": 2880
+    },
+    "by_firmware_and_wave": {
+      "W0|F1": 1440,
+      "W1|F1": 1440,
+      "W2|F1": 640,
+      "W2|F2": 800,
+      "W3|F1": 640,
+      "W3|F2": 800
+    },
+    "valid_positive_effort_surveys": 5241,
+    "zero_effort_surveys": 443,
+    "negative_duration_flagged": 19,
+    "missing_duration_flagged": 57,
+    "over_scheduled_flagged": 15
+  },
+  "detection_outcomes": {
+    "total_survey_species_records": 57600,
+    "by_detection_status": {
+      "non_detection": 44628,
+      "detected": 8270,
+      "missing_zero_effort": 4430,
+      "missing_active_survey": 272
+    },
+    "observed_detection_rate_among_non_missing_only": 0.1563
+  },
+  "by_wave_naive_summary": {
+    "W0": {
+      "total_records": 14400,
+      "observed_records": 13768,
+      "missing_zero_effort": 550,
+      "missing_active_survey": 82,
+      "detected_count": 2350,
+      "non_detection_count": 11418,
+      "naive_detection_rate_observed_only": 0.1707,
+      "mean_effort_fraction": 0.72,
+      "firmware_f2_share": 0.0
+    },
+    "W1": {
+      "total_records": 14400,
+      "observed_records": 13724,
+      "missing_zero_effort": 600,
+      "missing_active_survey": 76,
+      "detected_count": 2080,
+      "non_detection_count": 11644,
+      "naive_detection_rate_observed_only": 0.1516,
+      "mean_effort_fraction": 0.7175,
+      "firmware_f2_share": 0.0
+    },
+    "W2": {
+      "total_records": 14400,
+      "observed_records": 12776,
+      "missing_zero_effort": 1560,
+      "missing_active_survey": 64,
+      "detected_count": 2074,
+      "non_detection_count": 10702,
+      "naive_detection_rate_observed_only": 0.1623,
+      "mean_effort_fraction": 0.5088,
+      "firmware_f2_share": 0.5556
+    },
+    "W3": {
+      "total_records": 14400,
+      "observed_records": 12630,
+      "missing_zero_effort": 1720,
+      "missing_active_survey": 50,
+      "detected_count": 1766,
+      "non_detection_count": 10864,
+      "naive_detection_rate_observed_only": 0.1398,
+      "mean_effort_fraction": 0.5049,
+      "firmware_f2_share": 0.5556
+    }
+  },
+  "reference_occupancy_metadata": {
+    "total_rows": 2400,
+    "sites_with_labels": 60,
+    "allocation_split": "UNKNOWN (missing CAL/BLIND source)",
+    "warning": "Reference occupancy labels are strictly isolated and excluded from all feature matrices and observation tables."
+  }
+}

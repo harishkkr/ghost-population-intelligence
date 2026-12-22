@@ -1,0 +1,927 @@
+{
+  "generated_at_utc": "2026-12-21T16:29:31.921284+00:00",
+  "validation": {
+    "source_dir": "D:\\ghost interlligence\\datasets",
+    "used_fallback_dir": true,
+    "missing_files": [],
+    "file_metadata": {
+      "sites.csv": {
+        "path": "D:\\ghost interlligence\\datasets\\sites.csv",
+        "size_bytes": 4296,
+        "sha256": "c497d83131fd2ae5bf79d35074fb2ff6ada4882632979d21d5dc4d6728f78b88",
+        "raw_rows": 120,
+        "raw_columns": 6,
+        "columns": [
+          "site_id",
+          "region",
+          "elevation_m",
+          "initial_canopy",
+          "initial_isolation",
+          "audit_cost"
+        ]
+      },
+      "species.csv": {
+        "path": "D:\\ghost interlligence\\datasets\\species.csv",
+        "size_bytes": 410,
+        "sha256": "20cc16b07183065cd8cef8ed7df0b6967784555c6f6ff7e0dd1dc664dc01796a",
+        "raw_rows": 10,
+        "raw_columns": 5,
+        "columns": [
+          "species_id",
+          "guild",
+          "audio_suitability",
+          "camera_suitability",
+          "conservation_weight"
+        ]
+      },
+      "habitat_by_wave.csv": {
+        "path": "D:\\ghost interlligence\\datasets\\habitat_by_wave.csv",
+        "size_bytes": 17832,
+        "sha256": "99fccdd016e7fe5a5de703b2ad709f90e67bdda6a861b4efb64e1e825b48db32",
+        "raw_rows": 492,
+        "raw_columns": 6,
+        "columns": [
+          "site_id",
+          "wave",
+          "canopy_fraction",
+          "fragmentation",
+          "disturbance_index",
+          "water_availability"
+        ]
+      },
+      "surveys.csv": {
+        "path": "D:\\ghost interlligence\\datasets\\surveys.csv",
+        "size_bytes": 411060,
+        "sha256": "bf04dc22fd0f18dd545d3288f7c13ece713a0204d5f86f5252f60b65d0ccb911",
+        "raw_rows": 5864,
+        "raw_columns": 12,
+        "columns": [
+          "survey_id",
+          "site_id",
+          "wave",
+          "replicate",
+          "modality",
+          "scheduled_minutes",
+          "active_minutes",
+          "noise_index",
+          "obstruction_index",
+          "rain_index",
+          "firmware",
+          "time_of_day"
+        ]
+      },
+      "detector_outputs.csv": {
+        "path": "D:\\ghost interlligence\\datasets\\detector_outputs.csv",
+        "size_bytes": 1885176,
+        "sha256": "7cded8799249d8c6f3e91d7465a6abc9f460c066aed07a138a3755788ed5571b",
+        "raw_rows": 58637,
+        "raw_columns": 5,
+        "columns": [
+          "survey_id",
+          "species_id",
+          "reported_detection",
+          "model_score",
+          "event_count"
+        ]
+      },
+      "reference_occupancy.csv": {
+        "path": "D:\\ghost interlligence\\datasets\\reference_occupancy.csv",
+        "size_bytes": 48034,
+        "sha256": "93fcb9fc67d123f4667a9e9eb2506577b3841f2d72dbf3e8b5c46972290c69a9",
+        "raw_rows": 2400,
+        "raw_columns": 4,
+        "columns": [
+          "site_id",
+          "species_id",
+          "wave",
+          "occupied"
+        ]
+      }
+    },
+    "tables": {
+      "sites.csv": {
+        "raw_rows": 120,
+        "raw_columns": 6,
+        "missing_expected_columns": [],
+        "unexpected_columns": [],
+        "duplicates": {
+          "key_columns": [
+            "site_id"
+          ],
+          "exact_duplicate_rows": 0,
+          "normalized_key_duplicate_rows": 0,
+          "extra_rows_beyond_unique_keys": 0,
+          "conflicting_duplicate_keys": 0,
+          "sample_duplicate_keys": []
+        },
+        "columns": {
+          "site_id": {
+            "missing_total": 0,
+            "missing_tokens": {},
+            "leading_trailing_whitespace": 0,
+            "unique_raw": 120,
+            "unique_normalized_upper": 120
+          },
+          "region": {
+            "missing_total": 0,
+            "missing_tokens": {},
+            "leading_trailing_whitespace": 0,
+            "unique_raw": 3,
+            "unique_normalized_upper": 3
+          },
+          "elevation_m": {
+            "missing_total": 0,
+            "missing_tokens": {},
+            "leading_trailing_whitespace": 0,
+            "unique_raw": 118,
+            "unique_normalized_upper": 118,
+            "numeric_percent_strings": 0,
+            "numeric_unparseable_non_missing": 0,
+            "min": 653.0,
+            "max": 2089.0
+          },
+          "initial_canopy": {
+            "missing_total": 0,
+            "missing_tokens": {},
+            "leading_trailing_whitespace": 0,
+            "unique_raw": 108,
+            "unique_normalized_upper": 108,
+            "numeric_percent_strings": 0,
+            "numeric_unparseable_non_missing": 0,
+            "below_0": 0,
+            "above_1": 0,
+            "min": 0.323,
+            "max": 0.952
+          },
+          "initial_isolation": {
+            "missing_total": 0,
+            "missing_tokens": {},
+            "leading_trailing_whitespace": 0,
+            "unique_raw": 114,
+            "unique_normalized_upper": 114,
+            "numeric_percent_strings": 0,
+            "numeric_unparseable_non_missing": 0,
+            "below_0": 0,
+            "above_1": 0,
+            "min": 0.009,
+            "max": 0.991
+          },
+          "audit_cost": {
+            "missing_total": 0,
+            "missing_tokens": {},
+            "leading_trailing_whitespace": 0,
+            "unique_raw": 5,
+            "unique_normalized_upper": 5,
+            "numeric_percent_strings": 0,
+            "numeric_unparseable_non_missing": 0,
+            "min": 1.0,
+            "max": 5.0
+          }
+        }
+      },
+      "species.csv": {
+        "raw_rows": 10,
+        "raw_columns": 5,
+        "missing_expected_columns": [],
+        "unexpected_columns": [],
+        "duplicates": {
+          "key_columns": [
+            "species_id"
+          ],
+          "exact_duplicate_rows": 0,
+          "normalized_key_duplicate_rows": 0,
+          "extra_rows_beyond_unique_keys": 0,
+          "conflicting_duplicate_keys": 0,
+          "sample_duplicate_keys": []
+        },
+        "columns": {
+          "species_id": {
+            "missing_total": 0,
+            "missing_tokens": {},
+            "leading_trailing_whitespace": 0,
+            "unique_raw": 10,
+            "unique_normalized_upper": 10
+          },
+          "guild": {
+            "missing_total": 0,
+            "missing_tokens": {},
+            "leading_trailing_whitespace": 0,
+            "unique_raw": 5,
+            "unique_normalized_upper": 5
+          },
+          "audio_suitability": {
+            "missing_total": 0,
+            "missing_tokens": {},
+            "leading_trailing_whitespace": 0,
+            "unique_raw": 10,
+            "unique_normalized_upper": 10,
+            "numeric_percent_strings": 0,
+            "numeric_unparseable_non_missing": 0,
+            "below_0": 0,
+            "above_1": 0,
+            "min": 0.29,
+            "max": 0.866
+          },
+          "camera_suitability": {
+            "missing_total": 0,
+            "missing_tokens": {},
+            "leading_trailing_whitespace": 0,
+            "unique_raw": 10,
+            "unique_normalized_upper": 10,
+            "numeric_percent_strings": 0,
+            "numeric_unparseable_non_missing": 0,
+            "below_0": 0,
+            "above_1": 0,
+            "min": 0.264,
+            "max": 0.704
+          },
+          "conservation_weight": {
+            "missing_total": 0,
+            "missing_tokens": {},
+            "leading_trailing_whitespace": 0,
+            "unique_raw": 4,
+            "unique_normalized_upper": 4,
+            "numeric_percent_strings": 0,
+            "numeric_unparseable_non_missing": 0,
+            "min": 1.0,
+            "max": 4.0
+          }
+        }
+      },
+      "habitat_by_wave.csv": {
+        "raw_rows": 492,
+        "raw_columns": 6,
+        "missing_expected_columns": [],
+        "unexpected_columns": [],
+        "duplicates": {
+          "key_columns": [
+            "site_id",
+            "wave"
+          ],
+          "exact_duplicate_rows": 12,
+          "normalized_key_duplicate_rows": 24,
+          "extra_rows_beyond_unique_keys": 12,
+          "conflicting_duplicate_keys": 0,
+          "sample_duplicate_keys": [
+            "SITE-041 | W0",
+            "SITE-046 | W0",
+            "SITE-053 | W0",
+            "SITE-055 | W1",
+            "SITE-056 | W2"
+          ]
+        },
+        "columns": {
+          "site_id": {
+            "missing_total": 0,
+            "missing_tokens": {},
+            "leading_trailing_whitespace": 12,
+            "unique_raw": 136,
+            "unique_normalized_upper": 120
+          },
+          "wave": {
+            "missing_total": 0,
+            "missing_tokens": {},
+            "leading_trailing_whitespace": 7,
+            "unique_raw": 8,
+            "unique_normalized_upper": 4
+          },
+          "canopy_fraction": {
+            "missing_total": 6,
+            "missing_tokens": {
+              "NULL": 2,
+              "": 2,
+              "NA": 2
+            },
+            "leading_trailing_whitespace": 0,
+            "unique_raw": 358,
+            "unique_normalized_upper": 358,
+            "numeric_percent_strings": 0,
+            "numeric_unparseable_non_missing": 0,
+            "below_0": 4,
+            "above_1": 1,
+            "min": -0.25,
+            "max": 1.27
+          },
+          "fragmentation": {
+            "missing_total": 14,
+            "missing_tokens": {
+              "NA": 8,
+              "": 4,
+              "NULL": 2
+            },
+            "leading_trailing_whitespace": 0,
+            "unique_raw": 368,
+            "unique_normalized_upper": 368,
+            "numeric_percent_strings": 0,
+            "numeric_unparseable_non_missing": 0,
+            "below_0": 0,
+            "above_1": 0,
+            "min": 0.0,
+            "max": 1.0
+          },
+          "disturbance_index": {
+            "missing_total": 10,
+            "missing_tokens": {
+              "NULL": 4,
+              "NA": 3,
+              "": 3
+            },
+            "leading_trailing_whitespace": 0,
+            "unique_raw": 347,
+            "unique_normalized_upper": 347,
+            "numeric_percent_strings": 0,
+            "numeric_unparseable_non_missing": 0,
+            "below_0": 3,
+            "above_1": 2,
+            "min": -0.25,
+            "max": 1.27
+          },
+          "water_availability": {
+            "missing_total": 15,
+            "missing_tokens": {
+              "NULL": 8,
+              "NA": 5,
+              "": 2
+            },
+            "leading_trailing_whitespace": 0,
+            "unique_raw": 346,
+            "unique_normalized_upper": 346,
+            "numeric_percent_strings": 0,
+            "numeric_unparseable_non_missing": 0,
+            "below_0": 3,
+            "above_1": 3,
+            "min": -0.25,
+            "max": 1.27
+          }
+        }
+      },
+      "surveys.csv": {
+        "raw_rows": 5864,
+        "raw_columns": 12,
+        "missing_expected_columns": [],
+        "unexpected_columns": [],
+        "duplicates": {
+          "key_columns": [
+            "survey_id"
+          ],
+          "exact_duplicate_rows": 104,
+          "normalized_key_duplicate_rows": 208,
+          "extra_rows_beyond_unique_keys": 104,
+          "conflicting_duplicate_keys": 0,
+          "sample_duplicate_keys": [
+            "SITE-033-W3-V08",
+            "SITE-052-W2-V04",
+            "SITE-057-W2-V07",
+            "SITE-082-W0-V06",
+            "SITE-114-W1-V10"
+          ]
+        },
+        "columns": {
+          "survey_id": {
+            "missing_total": 0,
+            "missing_tokens": {},
+            "leading_trailing_whitespace": 63,
+            "unique_raw": 5760,
+            "unique_normalized_upper": 5760
+          },
+          "site_id": {
+            "missing_total": 0,
+            "missing_tokens": {},
+            "leading_trailing_whitespace": 69,
+            "unique_raw": 208,
+            "unique_normalized_upper": 120
+          },
+          "wave": {
+            "missing_total": 0,
+            "missing_tokens": {},
+            "leading_trailing_whitespace": 60,
+            "unique_raw": 16,
+            "unique_normalized_upper": 4
+          },
+          "replicate": {
+            "missing_total": 0,
+            "missing_tokens": {},
+            "leading_trailing_whitespace": 0,
+            "unique_raw": 12,
+            "unique_normalized_upper": 12,
+            "numeric_percent_strings": 0,
+            "numeric_unparseable_non_missing": 0,
+            "min": 1.0,
+            "max": 12.0
+          },
+          "modality": {
+            "missing_total": 0,
+            "missing_tokens": {},
+            "leading_trailing_whitespace": 89,
+            "unique_raw": 6,
+            "unique_normalized_upper": 2
+          },
+          "scheduled_minutes": {
+            "missing_total": 0,
+            "missing_tokens": {},
+            "leading_trailing_whitespace": 0,
+            "unique_raw": 2,
+            "unique_normalized_upper": 2,
+            "numeric_percent_strings": 0,
+            "numeric_unparseable_non_missing": 0,
+            "min": 60.0,
+            "max": 240.0
+          },
+          "active_minutes": {
+            "missing_total": 57,
+            "missing_tokens": {
+              "NA": 34,
+              "": 23
+            },
+            "leading_trailing_whitespace": 0,
+            "unique_raw": 237,
+            "unique_normalized_upper": 237,
+            "numeric_percent_strings": 0,
+            "numeric_unparseable_non_missing": 0,
+            "min": -5.0,
+            "max": 265.0
+          },
+          "noise_index": {
+            "missing_total": 130,
+            "missing_tokens": {
+              "NA": 45,
+              "": 45,
+              "NULL": 40
+            },
+            "leading_trailing_whitespace": 0,
+            "unique_raw": 838,
+            "unique_normalized_upper": 838,
+            "numeric_percent_strings": 0,
+            "numeric_unparseable_non_missing": 0,
+            "below_0": 15,
+            "above_1": 22,
+            "min": -0.25,
+            "max": 1.27
+          },
+          "obstruction_index": {
+            "missing_total": 155,
+            "missing_tokens": {
+              "NA": 61,
+              "NULL": 49,
+              "": 45
+            },
+            "leading_trailing_whitespace": 0,
+            "unique_raw": 803,
+            "unique_normalized_upper": 803,
+            "numeric_percent_strings": 0,
+            "numeric_unparseable_non_missing": 0,
+            "below_0": 17,
+            "above_1": 22,
+            "min": -0.25,
+            "max": 1.27
+          },
+          "rain_index": {
+            "missing_total": 143,
+            "missing_tokens": {
+              "NA": 52,
+              "": 47,
+              "NULL": 44
+            },
+            "leading_trailing_whitespace": 0,
+            "unique_raw": 880,
+            "unique_normalized_upper": 880,
+            "numeric_percent_strings": 0,
+            "numeric_unparseable_non_missing": 0,
+            "below_0": 17,
+            "above_1": 18,
+            "min": -0.25,
+            "max": 1.27
+          },
+          "firmware": {
+            "missing_total": 0,
+            "missing_tokens": {},
+            "leading_trailing_whitespace": 72,
+            "unique_raw": 8,
+            "unique_normalized_upper": 2
+          },
+          "time_of_day": {
+            "missing_total": 0,
+            "missing_tokens": {},
+            "leading_trailing_whitespace": 55,
+            "unique_raw": 9,
+            "unique_normalized_upper": 3
+          }
+        }
+      },
+      "detector_outputs.csv": {
+        "raw_rows": 58637,
+        "raw_columns": 5,
+        "missing_expected_columns": [],
+        "unexpected_columns": [],
+        "duplicates": {
+          "key_columns": [
+            "survey_id",
+            "species_id"
+          ],
+          "exact_duplicate_rows": 1037,
+          "normalized_key_duplicate_rows": 2074,
+          "extra_rows_beyond_unique_keys": 1037,
+          "conflicting_duplicate_keys": 0,
+          "sample_duplicate_keys": [
+            "SITE-001-W1-V07 | SP04",
+            "SITE-001-W1-V09 | SP02",
+            "SITE-001-W2-V05 | SP07",
+            "SITE-001-W3-V03 | SP10",
+            "SITE-001-W3-V07 | SP08"
+          ]
+        },
+        "columns": {
+          "survey_id": {
+            "missing_total": 0,
+            "missing_tokens": {},
+            "leading_trailing_whitespace": 450,
+            "unique_raw": 6407,
+            "unique_normalized_upper": 5760
+          },
+          "species_id": {
+            "missing_total": 0,
+            "missing_tokens": {},
+            "leading_trailing_whitespace": 484,
+            "unique_raw": 40,
+            "unique_normalized_upper": 10
+          },
+          "reported_detection": {
+            "missing_total": 4799,
+            "missing_tokens": {
+              "": 4657,
+              "NA": 142
+            },
+            "leading_trailing_whitespace": 0,
+            "unique_raw": 6,
+            "unique_normalized_upper": 6
+          },
+          "model_score": {
+            "missing_total": 5184,
+            "missing_tokens": {
+              "": 4739,
+              "NULL": 238,
+              "NA": 207
+            },
+            "leading_trailing_whitespace": 0,
+            "unique_raw": 9171,
+            "unique_normalized_upper": 9171,
+            "numeric_percent_strings": 263,
+            "numeric_unparseable_non_missing": 0,
+            "below_0": 112,
+            "above_1": 88,
+            "min": -0.12,
+            "max": 1.14
+          },
+          "event_count": {
+            "missing_total": 4788,
+            "missing_tokens": {
+              "": 4650,
+              "NA": 138
+            },
+            "leading_trailing_whitespace": 0,
+            "unique_raw": 18,
+            "unique_normalized_upper": 18,
+            "numeric_percent_strings": 0,
+            "numeric_unparseable_non_missing": 0,
+            "min": -1.0,
+            "max": 14.0
+          }
+        }
+      },
+      "reference_occupancy.csv": {
+        "raw_rows": 2400,
+        "raw_columns": 4,
+        "missing_expected_columns": [],
+        "unexpected_columns": [],
+        "duplicates": {
+          "key_columns": [
+            "site_id",
+            "species_id",
+            "wave"
+          ],
+          "exact_duplicate_rows": 0,
+          "normalized_key_duplicate_rows": 0,
+          "extra_rows_beyond_unique_keys": 0,
+          "conflicting_duplicate_keys": 0,
+          "sample_duplicate_keys": []
+        },
+        "columns": {
+          "site_id": {
+            "missing_total": 0,
+            "missing_tokens": {},
+            "leading_trailing_whitespace": 0,
+            "unique_raw": 60,
+            "unique_normalized_upper": 60
+          },
+          "species_id": {
+            "missing_total": 0,
+            "missing_tokens": {},
+            "leading_trailing_whitespace": 0,
+            "unique_raw": 10,
+            "unique_normalized_upper": 10
+          },
+          "wave": {
+            "missing_total": 0,
+            "missing_tokens": {},
+            "leading_trailing_whitespace": 0,
+            "unique_raw": 4,
+            "unique_normalized_upper": 4
+          },
+          "occupied": {
+            "missing_total": 0,
+            "missing_tokens": {},
+            "leading_trailing_whitespace": 0,
+            "unique_raw": 2,
+            "unique_normalized_upper": 2
+          }
+        }
+      }
+    },
+    "referential_integrity": {
+      "habitat_to_sites": {
+        "unmatched_in_habitat": [],
+        "sites_missing_from_habitat": [],
+        "unmatched_count": 0,
+        "missing_coverage_count": 0
+      },
+      "surveys_to_sites": {
+        "unmatched_in_surveys": [],
+        "sites_missing_from_surveys": [],
+        "unmatched_count": 0,
+        "missing_coverage_count": 0
+      },
+      "detector_to_surveys": {
+        "unmatched_count": 0,
+        "missing_coverage_count": 0
+      },
+      "detector_to_species": {
+        "unmatched_in_detector": [],
+        "species_missing_from_detector": [],
+        "unmatched_count": 0,
+        "missing_coverage_count": 0
+      },
+      "reference_to_sites": {
+        "unmatched_in_reference": [],
+        "sites_with_reference_labels": 60,
+        "sites_without_reference_labels": 60,
+        "unmatched_count": 0
+      },
+      "reference_to_species": {
+        "unmatched_in_reference": [],
+        "unmatched_count": 0
+      }
+    },
+    "domain_anomalies": {
+      "survey_duration": {
+        "unique_surveys": 5760,
+        "missing_active_minutes": 57,
+        "negative_active_minutes": 19,
+        "negative_values": {
+          "-5.0": 19
+        },
+        "zero_active_minutes": 443,
+        "exceeds_scheduled_minutes": 15,
+        "exceeds_scheduled_breakdown": {
+          "audio:sched=60,active=85": 10,
+          "camera:sched=240,active=265": 5
+        }
+      },
+      "detector_outputs": {
+        "unique_survey_species_rows": 57600,
+        "reported_detection_missing_total": 4702,
+        "missing_on_zero_effort_surveys": 4430,
+        "total_rows_on_zero_effort_surveys": 4430,
+        "non_detection_on_zero_effort_surveys": 0,
+        "detection_on_zero_effort_surveys": 0,
+        "missing_on_active_or_unknown_effort_surveys": 272,
+        "negative_event_counts": 135,
+        "detected_with_negative_event_count": 26,
+        "detected_with_missing_event_count": 38,
+        "non_detection_with_positive_event_count": 0,
+        "detected_with_zero_event_count": 0
+      }
+    },
+    "warnings": [
+      {
+        "severity": "info",
+        "dataset": "workspace",
+        "code": "SOURCE_DIR_FALLBACK",
+        "message": "Source CSV files were not found in 'data/raw/'; loaded read-only from 'D:\\ghost interlligence\\datasets' without modifying original files."
+      },
+      {
+        "severity": "warning",
+        "dataset": "habitat_by_wave.csv",
+        "code": "DUPLICATE_PRIMARY_KEYS",
+        "message": "Found 12 extra duplicate rows on key ['site_id', 'wave'] (0 conflicting keys)."
+      },
+      {
+        "severity": "warning",
+        "dataset": "habitat_by_wave.csv",
+        "code": "OUT_OF_RANGE_UNIT_INTERVAL",
+        "message": "Column 'canopy_fraction' has 4 values < 0 and 1 values > 1 (min=-0.25, max=1.27). Preserved as raw and flagged."
+      },
+      {
+        "severity": "warning",
+        "dataset": "habitat_by_wave.csv",
+        "code": "OUT_OF_RANGE_UNIT_INTERVAL",
+        "message": "Column 'disturbance_index' has 3 values < 0 and 2 values > 1 (min=-0.25, max=1.27). Preserved as raw and flagged."
+      },
+      {
+        "severity": "warning",
+        "dataset": "habitat_by_wave.csv",
+        "code": "OUT_OF_RANGE_UNIT_INTERVAL",
+        "message": "Column 'water_availability' has 3 values < 0 and 3 values > 1 (min=-0.25, max=1.27). Preserved as raw and flagged."
+      },
+      {
+        "severity": "warning",
+        "dataset": "surveys.csv",
+        "code": "DUPLICATE_PRIMARY_KEYS",
+        "message": "Found 104 extra duplicate rows on key ['survey_id'] (0 conflicting keys)."
+      },
+      {
+        "severity": "warning",
+        "dataset": "surveys.csv",
+        "code": "OUT_OF_RANGE_UNIT_INTERVAL",
+        "message": "Column 'noise_index' has 15 values < 0 and 22 values > 1 (min=-0.25, max=1.27). Preserved as raw and flagged."
+      },
+      {
+        "severity": "warning",
+        "dataset": "surveys.csv",
+        "code": "OUT_OF_RANGE_UNIT_INTERVAL",
+        "message": "Column 'obstruction_index' has 17 values < 0 and 22 values > 1 (min=-0.25, max=1.27). Preserved as raw and flagged."
+      },
+      {
+        "severity": "warning",
+        "dataset": "surveys.csv",
+        "code": "OUT_OF_RANGE_UNIT_INTERVAL",
+        "message": "Column 'rain_index' has 17 values < 0 and 18 values > 1 (min=-0.25, max=1.27). Preserved as raw and flagged."
+      },
+      {
+        "severity": "warning",
+        "dataset": "detector_outputs.csv",
+        "code": "DUPLICATE_PRIMARY_KEYS",
+        "message": "Found 1037 extra duplicate rows on key ['survey_id', 'species_id'] (0 conflicting keys)."
+      },
+      {
+        "severity": "warning",
+        "dataset": "detector_outputs.csv",
+        "code": "OUT_OF_RANGE_UNIT_INTERVAL",
+        "message": "Column 'model_score' has 112 values < 0 and 88 values > 1 (min=-0.12, max=1.14). Preserved as raw and flagged."
+      },
+      {
+        "severity": "warning",
+        "dataset": "detector_outputs.csv",
+        "code": "PERCENTAGE_STRING_ENCODING",
+        "message": "Column 'model_score' contains 263 percentage-formatted strings (e.g. '19.93%'); converted to [0, 1] scale with raw values preserved and flagged."
+      },
+      {
+        "severity": "warning",
+        "dataset": "surveys.csv",
+        "code": "NEGATIVE_ACTIVE_MINUTES",
+        "message": "19 unique surveys have negative active_minutes ({-5.0: 19}). Set to missing in cleaned column; raw values preserved and flagged."
+      },
+      {
+        "severity": "warning",
+        "dataset": "surveys.csv",
+        "code": "ACTIVE_EXCEEDS_SCHEDULED",
+        "message": "15 unique surveys have active_minutes > scheduled_minutes. Retained and flagged (not clipped)."
+      },
+      {
+        "severity": "warning",
+        "dataset": "detector_outputs.csv",
+        "code": "ZERO_EFFORT_MISSING_DETECTIONS",
+        "message": "All 4430 detector records from zero-effort surveys (active_minutes=0) have missing reported_detection. Classified as 'missing_zero_effort', never as non-detections."
+      },
+      {
+        "severity": "warning",
+        "dataset": "detector_outputs.csv",
+        "code": "ACTIVE_SURVEY_MISSING_DETECTIONS",
+        "message": "272 detector records on active/unknown-effort surveys have missing reported_detection. Classified as 'missing_active_survey', never as non-detections."
+      },
+      {
+        "severity": "warning",
+        "dataset": "detector_outputs.csv",
+        "code": "NEGATIVE_EVENT_COUNT",
+        "message": "135 detector records have negative event_count (26 where reported_detection=1). Set cleaned event_count to missing; raw values preserved and flagged."
+      },
+      {
+        "severity": "critical",
+        "dataset": "reference_occupancy.csv",
+        "code": "MISSING_CAL_BLIND_ALLOCATION",
+        "message": "No CAL/BLIND site allocation file is present in the workspace. 60 of 120 sites appear in reference_occupancy.csv, but this pipeline does NOT assume which sites are CAL or BLIND. reference_occupancy.csv is kept strictly isolated from all modeling features."
+      }
+    ]
+  },
+  "cleaning_audit": {
+    "sites.csv": {
+      "invalid_regions": 0,
+      "initial_canopy": {
+        "missing_after_parse": 0,
+        "converted_from_percent": 0,
+        "flagged_out_of_range_set_na": 0
+      },
+      "initial_isolation": {
+        "missing_after_parse": 0,
+        "converted_from_percent": 0,
+        "flagged_out_of_range_set_na": 0
+      },
+      "deduplicated_exact_rows": 0,
+      "output_rows": 120
+    },
+    "species.csv": {
+      "audio_suitability": {
+        "missing_after_parse": 0,
+        "converted_from_percent": 0,
+        "flagged_out_of_range_set_na": 0
+      },
+      "camera_suitability": {
+        "missing_after_parse": 0,
+        "converted_from_percent": 0,
+        "flagged_out_of_range_set_na": 0
+      },
+      "deduplicated_exact_rows": 0,
+      "output_rows": 10
+    },
+    "habitat_by_wave.csv": {
+      "deduplicated_exact_rows": 12,
+      "invalid_waves": 0,
+      "canopy_fraction": {
+        "missing_after_parse": 6,
+        "converted_from_percent": 0,
+        "flagged_out_of_range_set_na": 4
+      },
+      "fragmentation": {
+        "missing_after_parse": 14,
+        "converted_from_percent": 0,
+        "flagged_out_of_range_set_na": 0
+      },
+      "disturbance_index": {
+        "missing_after_parse": 10,
+        "converted_from_percent": 0,
+        "flagged_out_of_range_set_na": 5
+      },
+      "water_availability": {
+        "missing_after_parse": 14,
+        "converted_from_percent": 0,
+        "flagged_out_of_range_set_na": 6
+      },
+      "output_rows": 480
+    },
+    "surveys.csv": {
+      "deduplicated_exact_rows": 104,
+      "invalid_waves": 0,
+      "invalid_modalities": 0,
+      "invalid_firmware": 0,
+      "invalid_time_of_day": 0,
+      "active_minutes_missing": 57,
+      "active_minutes_negative_set_na": 19,
+      "active_minutes_zero_effort": 443,
+      "active_minutes_exceeds_scheduled_flagged": 15,
+      "noise_index": {
+        "missing_after_parse": 129,
+        "converted_from_percent": 0,
+        "flagged_out_of_range_set_na": 37
+      },
+      "obstruction_index": {
+        "missing_after_parse": 153,
+        "converted_from_percent": 0,
+        "flagged_out_of_range_set_na": 39
+      },
+      "rain_index": {
+        "missing_after_parse": 139,
+        "converted_from_percent": 0,
+        "flagged_out_of_range_set_na": 34
+      },
+      "output_rows": 5760
+    },
+    "detector_outputs.csv": {
+      "deduplicated_exact_rows": 1037,
+      "unrecognized_reported_detection": 0,
+      "detection_status_counts": {
+        "non_detection": 44628,
+        "detected": 8270,
+        "missing_zero_effort": 4430,
+        "missing_active_survey": 272
+      },
+      "model_score": {
+        "missing_after_parse": 5078,
+        "converted_from_percent": 260,
+        "flagged_out_of_range_set_na": 195
+      },
+      "event_count_negative_set_na": 135,
+      "event_count_missing_after_parse": 4695,
+      "detection_event_inconsistent_flagged": 64,
+      "output_rows": 57600
+    },
+    "reference_occupancy.csv": {
+      "deduplicated_exact_rows": 0,
+      "unique_sites": 60,
+      "occupied_value_counts": {
+        "0": 1207,
+        "1": 1193
+      },
+      "allocation_status": "UNKNOWN (missing CAL/BLIND allocation source)",
+      "output_rows": 2400
+    }
+  }
+}
