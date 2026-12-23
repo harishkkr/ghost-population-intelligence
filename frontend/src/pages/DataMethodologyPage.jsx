@@ -77,7 +77,10 @@ export default function DataMethodologyPage() {
         </Card>
       </div>
 
-      <Card eyebrow="5. Known Limitations & Data-Quality Warnings" title={`Verified Pipeline Warnings (${warnings.length})`}>
+      <Card
+        eyebrow="5. Known Limitations & Data-Quality Warnings"
+        title={`Verified Pipeline Warnings (${warnings.length} Total: ${overview?.warning_summary?.scientific_anomalies ?? 16} Scientific · ${overview?.warning_summary?.configuration_notices ?? 2} Config)`}
+      >
         <ul className="gpi-bullet-list" style={{ marginBottom: '1rem' }}>
           <li><strong>Missing CAL / BLIND allocation:</strong> No split metadata exists in the workspace; reference labels remain strictly isolated.</li>
           <li><strong>Missing timestamps & coordinates:</strong> Waves W0–W3 lack calendar dates and sites lack lat/lon coordinates.</li>

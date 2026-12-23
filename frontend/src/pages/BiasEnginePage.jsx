@@ -1,13 +1,20 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { ChevronDown, ChevronUp, ShieldAlert, ShieldCheck } from 'lucide-react';
 import { useEcologicalData } from '../context/EcologicalDataContext';
 import Card from '../components/ui/Card';
 import { ErrorState, LoadingState } from '../components/ui/StateBanner';
 
 export default function BiasEnginePage() {
   const { overview, coefficients, loadingOverview, apiError } = useEcologicalData();
+  const [showDetails, setShowDetails] = useState(false);
 
   const pCoefs = (coefficients?.p_coefficients ?? []).filter((c) => c.term !== 'intercept');
   const warnings = overview?.warnings ?? [];
+  const warningSummary = overview?.warning_summary ?? {
+    total: warnings.length,
+    scientific_anomalies: warnings.filter((w) => w.category !== 'configuration_notice').length,
+    configuration_notices: warnings.filter((w) => w.category === 'configuration_notice').length,
+  };
   const waveSummary = overview?.wave_summary ?? [];
   const maxAbs = Math.max(1, ...pCoefs.map((c) => Math.abs(c.estimate)));
 
@@ -48,7 +55,7 @@ export default function BiasEnginePage() {
             </Card>
           </div>
 
-          <div className="two-col" style={{ alignItems: 'start', marginBottom: '1.5rem' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '1.25rem', marginBottom: '1.5rem' }}>
             <Card eyebrow="Detection Model (p) Log-Odds" title="Covariate Effects on Detectability">
               <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem' }}>
                 {pCoefs.map((c) => {
@@ -77,40 +84,100 @@ export default function BiasEnginePage() {
               </div>
             </Card>
 
-            <Card eyebrow="Phase 1 Survey Quality Audit" title={`Data-Quality Warnings (${warnings.length})`}>
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '0.65rem', maxHeight: '520px', overflowY: 'auto', paddingRight: '0.35rem' }}>
-                {warnings.map((w, idx) => (
-                  <div
-                    key={`${w.code}-${idx}`}
-                    style={{
-                      padding: '0.75rem 0.9rem',
-                      borderRadius: '10px',
-                      background: 'rgba(255,255,255,0.03)',
-                      border: '1px solid var(--border-subtle)',
-                    }}
-                  >
-                    <div style={{ display: 'flex', gap: '0.5rem', alignItems: 'center', marginBottom: '0.3rem' }}>
-                      <span
-                        className={`badge ${
-                          w.severity === 'critical'
-                            ? 'badge-rose'
-                            : w.severity === 'warning'
-                              ? 'badge-amber'
-                              : 'badge-cyan'
-                        }`}
-                      >
-                        {w.severity.toUpperCase()}
-                      </span>
-                      <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.72rem', color: 'var(--text-muted)' }}>
-                        {w.dataset} · {w.code}
-                      </span>
-                    </div>
-                    <div style={{ fontSize: '0.82rem', color: 'var(--text-primary)', lineHeight: 1.5 }}>
-                      {w.message}
-                    </div>
-                  </div>
-                ))}
+            {/* Compact Data Quality Status Indicator with Expandable Details */}
+            <Card>
+              <div
+                style={{
+                  display: 'flex',
+                  alignItems: 'center',
+                  justifyContent: 'space-between',
+                  flexWrap: 'wrap',
+                  gap: '0.75rem',
+                }}
+              >
+                <div style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', flexWrap: 'wrap' }}>
+                  {warningSummary.total > 0 ? (
+                    <ShieldAlert size={18} style={{ color: 'var(--accent-amber)', flexShrink: 0 }} />
+                  ) : (
+                    <ShieldCheck size={18} style={{ color: 'var(--accent-emerald)', flexShrink: 0 }} />
+                  )}
+                  <span style={{ fontWeight: 600, fontSize: '0.92rem' }}>Data Quality Status</span>
+                  <span className="badge badge-amber">
+                    {warningSummary.scientific_anomalies} Scientific Findings
+                  </span>
+                  <span className="badge badge-cyan">
+                    {warningSummary.configuration_notices} Config Notices
+                  </span>
+                  <span style={{ fontSize: '0.78rem', color: 'var(--text-muted)' }}>
+                    Raw anomalies preserved &amp; flagged; modeling uses cleaned isolation-safe tables.
+                  </span>
+                </div>
+
+                <button
+                  type="button"
+                  className="gpi-btn gpi-btn-secondary"
+                  onClick={() => setShowDetails((v) => !v)}
+                  aria-expanded={showDetails}
+                >
+                  {showDetails ? <ChevronUp size={15} /> : <ChevronDown size={15} />}
+                  <span>{showDetails ? 'Hide Details' : `Inspect Details (${warnings.length})`}</span>
+                </button>
               </div>
+
+              {showDetails && (
+                <div
+                  style={{
+                    marginTop: '1rem',
+                    paddingTop: '1rem',
+                    borderTop: '1px solid var(--border-subtle)',
+                    display: 'flex',
+                    flexDirection: 'column',
+                    gap: '0.6rem',
+                    maxHeight: '420px',
+                    overflowY: 'auto',
+                  }}
+                >
+                  {warnings.length === 0 ? (
+                    <div style={{ fontSize: '0.84rem', color: 'var(--text-muted)' }}>
+                      No data-quality warnings returned by /api/overview.
+                    </div>
+                  ) : (
+                    warnings.map((w, idx) => (
+                      <div
+                        key={`${w.code}-${idx}`}
+                        style={{
+                          padding: '0.7rem 0.85rem',
+                          borderRadius: '10px',
+                          background: 'rgba(255,255,255,0.03)',
+                          border: '1px solid var(--border-subtle)',
+                        }}
+                      >
+                        <div style={{ display: 'flex', flexWrap: 'wrap', gap: '0.45rem', alignItems: 'center', marginBottom: '0.25rem' }}>
+                          <span
+                            className={`badge ${
+                              w.severity === 'critical'
+                                ? 'badge-rose'
+                                : w.severity === 'warning'
+                                  ? 'badge-amber'
+                                  : 'badge-cyan'
+                            }`}
+                          >
+                            {w.severity.toUpperCase()}
+                          </span>
+                          <span style={{ fontFamily: 'var(--font-mono)', fontSize: '0.72rem', color: 'var(--accent-cyan)' }}>
+                            {w.source_file || w.dataset}
+                            {w.affected_column && w.affected_column !== '—' ? ` · ${w.affected_column}` : ''}
+                            {w.record_count != null ? ` · ${w.record_count.toLocaleString()} records` : ''}
+                          </span>
+                        </div>
+                        <div style={{ fontSize: '0.82rem', color: 'var(--text-primary)', lineHeight: 1.45 }}>
+                          {w.explanation || w.message}
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </div>
+              )}
             </Card>
           </div>
         </>

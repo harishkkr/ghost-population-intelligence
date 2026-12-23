@@ -1,6 +1,10 @@
 # Environments & Secrets
 .env
 .env.*
+!.env.example
+frontend/.env
+frontend/.env.*
+!frontend/.env.example
 *.pem
 *.key
 
@@ -33,3 +37,9 @@ assets/module/
 Thumbs.db
 .vscode/
 .idea/
+
+# Local HTTPS dev certificates
+frontend/.certs/
+
+# Local YOLO weights (downloaded on demand or supplied via WILDLIFE_MODEL_PATH)
+*.pt

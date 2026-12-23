@@ -8,15 +8,23 @@ Run with:
 from __future__ import annotations
 
 import json
+import os
+import re
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
 
 import pandas as pd
-from fastapi import FastAPI, HTTPException, Query
+from fastapi import Depends, FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 
+from backend.auth import (
+    is_supabase_backend_configured,
+    optional_or_enforced_user,
+    require_authenticated_user,
+)
 from backend.config import CLEANED_DATA_DIR, MODEL_READY_DIR, PROJECT_ROOT, REPORTS_DIR
+from backend.monitoring.router import router as monitoring_router
 from backend.ranking.audit_ranker import (
     select_sites_knapsack,
     summarize_regions_for_verification,
@@ -33,18 +41,27 @@ app = FastAPI(
     ),
 )
 
+_extra_origins = [
+    o.strip() for o in os.environ.get("GPI_CORS_ORIGINS", "").split(",") if o.strip()
+]
+
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
         "http://localhost:5173",
+        "https://localhost:5173",
         "http://127.0.0.1:5173",
+        "https://127.0.0.1:5173",
         "http://localhost:4173",
         "http://127.0.0.1:4173",
+        *_extra_origins,
     ],
     allow_credentials=True,
-    allow_methods=["*"],
-    allow_headers=["*"],
+    allow_methods=["GET", "POST", "OPTIONS"],
+    allow_headers=["Authorization", "Content-Type"],
 )
+
+app.include_router(monitoring_router)
 
 
 @lru_cache(maxsize=1)
@@ -156,6 +173,79 @@ def health() -> dict[str, Any]:
         "sites_count": int(len(data["sites"])),
         "species_count": int(len(data["species"])),
         "unit_estimates_count": int(len(data["units"])),
+        "auth_configured": is_supabase_backend_configured(),
+    }
+
+
+@app.get("/api/auth/status")
+def auth_status() -> dict[str, Any]:
+    return {
+        "supabase_configured": is_supabase_backend_configured(),
+        "auth_required": is_supabase_backend_configured(),
+    }
+
+
+@app.get("/api/auth/me")
+def auth_me(user: dict[str, Any] = Depends(require_authenticated_user)) -> dict[str, Any]:
+    return {"authenticated": True, "user": user}
+
+
+def _enrich_warning(w: dict[str, Any]) -> dict[str, Any]:
+    """Attach structured source_file, affected_column, record_count, category, and explanation."""
+    code = str(w.get("code", ""))
+    dataset = str(w.get("dataset", ""))
+    msg = str(w.get("message", ""))
+
+    col_match = re.search(r"Column '([^']+)'", msg)
+    key_match = re.search(r"on key (\[[^\]]+\])", msg)
+    affected_column = (
+        col_match.group(1)
+        if col_match
+        else (
+            key_match.group(1)
+            if key_match
+            else (
+                "active_minutes"
+                if "active_minutes" in msg
+                else (
+                    "reported_detection"
+                    if "reported_detection" in msg
+                    else ("event_count" if "event_count" in msg else "—")
+                )
+            )
+        )
+    )
+
+    count_match = re.search(r"(\d+)\s+(?:extra duplicate|unique surveys|detector records|percentage-formatted)", msg)
+    if count_match:
+        record_count: int | None = int(count_match.group(1))
+    else:
+        lt_gt = re.findall(r"(\d+)\s+values\s+[<>]", msg)
+        record_count = sum(int(x) for x in lt_gt) if lt_gt else None
+
+    is_config = code in {"SOURCE_DIR_FALLBACK", "MISSING_CAL_BLIND_ALLOCATION"}
+    category = "configuration_notice" if is_config else "scientific_anomaly"
+
+    explanations = {
+        "SOURCE_DIR_FALLBACK": "Source CSVs are read-only from the workspace datasets/ fallback directory; set GPI_RAW_DATA_DIR or populate data/raw/ to override.",
+        "DUPLICATE_PRIMARY_KEYS": "Exact duplicate rows (0 conflicting keys). Preserved in raw CSVs and deduplicated in cleaned tables.",
+        "OUT_OF_RANGE_UNIT_INTERVAL": "Values outside [0, 1] are preserved in raw CSVs and flagged in cleaned tables so modeling accounts for sensor/entry anomalies.",
+        "PERCENTAGE_STRING_ENCODING": "Percentage strings (e.g. '19.93%') were normalized to [0, 1] in cleaned outputs while preserving raw strings.",
+        "NEGATIVE_ACTIVE_MINUTES": "Impossible negative survey durations were set to NaN in cleaned outputs; raw values remain untouched.",
+        "ACTIVE_EXCEEDS_SCHEDULED": "Surveys where active_minutes > scheduled_minutes are retained and flagged for field audit.",
+        "ZERO_EFFORT_MISSING_DETECTIONS": "Missing detector outputs during zero-effort surveys (active_minutes=0) are classified as missing_zero_effort, never as species absence.",
+        "ACTIVE_SURVEY_MISSING_DETECTIONS": "Missing detector outputs during active surveys are classified as missing_active_survey, never as non-detections.",
+        "NEGATIVE_EVENT_COUNT": "Negative event counts were set to NaN in cleaned outputs; raw values are preserved and flagged.",
+        "MISSING_CAL_BLIND_ALLOCATION": "No CAL/BLIND split file exists; reference_occupancy_isolated.csv remains strictly isolated from modeling features.",
+    }
+
+    return {
+        **w,
+        "source_file": dataset if dataset.endswith(".csv") else "workspace",
+        "affected_column": affected_column,
+        "record_count": record_count,
+        "category": category,
+        "explanation": explanations.get(code, msg),
     }
 
 
@@ -164,6 +254,8 @@ def overview() -> dict[str, Any]:
     data = _load_artifacts()
     p2 = data["p2_report"]
     dq = data["dq_report"]
+    raw_warnings = dq["validation"]["warnings"]
+    enriched_warnings = [_enrich_warning(w) for w in raw_warnings]
     return {
         "scientific_notice": (
             "Non-detections are never interpreted as confirmed species absence or "
@@ -173,12 +265,22 @@ def overview() -> dict[str, Any]:
         "wave_summary": data["wave_summary"].to_dict(orient="records"),
         "status_breakdown": p2["w0_to_w3_ecological_status_counts"],
         "species": data["species"].to_dict(orient="records"),
-        "warnings": dq["validation"]["warnings"],
+        "warnings": enriched_warnings,
+        "warning_summary": {
+            "total": len(enriched_warnings),
+            "scientific_anomalies": sum(1 for w in enriched_warnings if w["category"] == "scientific_anomaly"),
+            "configuration_notices": sum(1 for w in enriched_warnings if w["category"] == "configuration_notice"),
+            "critical": sum(1 for w in enriched_warnings if w.get("severity") == "critical"),
+            "warning": sum(1 for w in enriched_warnings if w.get("severity") == "warning"),
+            "info": sum(1 for w in enriched_warnings if w.get("severity") == "info"),
+        },
     }
 
 
 @app.get("/api/coefficients")
-def coefficients() -> dict[str, Any]:
+def coefficients(
+    _user: dict[str, Any] | None = Depends(optional_or_enforced_user),
+) -> dict[str, Any]:
     data = _load_artifacts()
     return {
         "psi_coefficients": data["psi_coef"].to_dict(orient="records"),
@@ -187,7 +289,10 @@ def coefficients() -> dict[str, Any]:
 
 
 @app.get("/api/sites")
-def list_sites(region: str | None = Query(default=None)) -> dict[str, Any]:
+def list_sites(
+    region: str | None = Query(default=None),
+    _user: dict[str, Any] | None = Depends(optional_or_enforced_user),
+) -> dict[str, Any]:
     data = _load_artifacts()
     df = data["site_ranking"].copy()
     if region and region.upper() != "ALL":
@@ -199,7 +304,10 @@ def list_sites(region: str | None = Query(default=None)) -> dict[str, Any]:
 
 
 @app.get("/api/sites/{site_id}")
-def site_detail(site_id: str) -> dict[str, Any]:
+def site_detail(
+    site_id: str,
+    _user: dict[str, Any] | None = Depends(optional_or_enforced_user),
+) -> dict[str, Any]:
     data = _load_artifacts()
     sid = site_id.strip().upper()
     site_row = data["site_ranking"].loc[data["site_ranking"]["site_id"] == sid]
@@ -220,6 +328,7 @@ def site_detail(site_id: str) -> dict[str, Any]:
 def dynamic_ranking(
     budget: int = Query(default=40, ge=0, le=500),
     region: str = Query(default="ALL"),
+    _user: dict[str, Any] | None = Depends(optional_or_enforced_user),
 ) -> dict[str, Any]:
     """Dynamically solve exact 0-1 knapsack site selection for any budget."""
     data = _load_artifacts()
@@ -254,6 +363,7 @@ def trajectories(
     status: str = Query(default="ALL"),
     species_id: str = Query(default="ALL"),
     limit: int = Query(default=150, ge=1, le=1200),
+    _user: dict[str, Any] | None = Depends(optional_or_enforced_user),
 ) -> dict[str, Any]:
     data = _load_artifacts()
     df = data["trajectories"].copy()

@@ -5,6 +5,7 @@ import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import Lenis from 'lenis';
 import { ArrowRight, Compass, Microscope, ShieldAlert, Sliders } from 'lucide-react';
 import { useEcologicalData } from '../context/EcologicalDataContext';
+import { useAuth } from '../context/AuthContext';
 import Button from '../components/ui/Button';
 import Card from '../components/ui/Card';
 import { ErrorState } from '../components/ui/StateBanner';
@@ -22,6 +23,7 @@ const CHAPTERS = [
 export default function HomePage() {
   const { scrollProgressRef } = useOutletContext();
   const { overview, rankingData, apiError } = useEcologicalData();
+  const { isAuthenticated } = useAuth();
 
   const [activeIdx, setActiveIdx] = useState(0);
   const mainRef = useRef(null);
@@ -139,12 +141,20 @@ export default function HomePage() {
             )}
 
             <div className="ui-interactive" style={{ display: 'flex', gap: '0.9rem', flexWrap: 'wrap', marginBottom: '2rem' }}>
-              <Button to="/observatory" variant="primary">
-                Explore Observatory <ArrowRight size={15} />
-              </Button>
-              <Button to="/research" variant="secondary">
-                Explore Research
-              </Button>
+              {!isAuthenticated ? (
+                <>
+                  <Button to="/login" variant="primary">
+                    Login <ArrowRight size={15} />
+                  </Button>
+                  <Button to="/signup" variant="secondary">
+                    Sign Up
+                  </Button>
+                </>
+              ) : (
+                <Button to="/command-center" variant="primary">
+                  Open Command Center <ArrowRight size={15} />
+                </Button>
+              )}
             </div>
 
             <div className="telemetry-strip ui-interactive">

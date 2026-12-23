@@ -1,5 +1,6 @@
 import React, { useMemo } from 'react';
-import { Activity, ShieldCheck } from 'lucide-react';
+import { Link } from 'react-router-dom';
+import { ShieldAlert, ShieldCheck } from 'lucide-react';
 import Card from '../ui/Card';
 
 export default function VerifiedSurveyAuditPanel({ waveSummary = [], warnings = [] }) {
@@ -17,20 +18,25 @@ export default function VerifiedSurveyAuditPanel({ waveSummary = [], warnings = 
     [warnings]
   );
 
+  const scientificWarningsCount = useMemo(
+    () => (warnings ?? []).filter((w) => w.category !== 'configuration_notice' && w.severity !== 'info').length,
+    [warnings]
+  );
+
   return (
     <Card
       eyebrow="VERIFIED DATA · Phase 1 & Phase 2 Pipeline"
-      title="Survey Quality & Data-Quality Audit"
+      title="Survey Quality & Wave Summary"
       className="gpi-cmd-panel"
     >
       <div className="gpi-verified-strip" style={{ marginBottom: '0.9rem' }}>
         <ShieldCheck size={15} style={{ color: 'var(--accent-emerald)', flexShrink: 0 }} />
         <span style={{ fontSize: '0.78rem' }}>
-          Verified wave-level survey effort, detection probability (p), and Phase 1 anomaly logs.
+          Verified wave-level survey effort, detection probability (p), and posterior uncertainty.
         </span>
       </div>
 
-      <div className="data-table-wrap" style={{ marginBottom: '1rem' }}>
+      <div className="data-table-wrap" style={{ marginBottom: '0.9rem' }}>
         <table className="data-table">
           <thead>
             <tr>
@@ -59,17 +65,44 @@ export default function VerifiedSurveyAuditPanel({ waveSummary = [], warnings = 
         </table>
       </div>
 
-      <div className="kpi-label" style={{ marginBottom: '0.45rem' }}>
-        <Activity size={12} style={{ verticalAlign: '-1px', marginRight: '0.3rem' }} />
-        Verified Survey-Log Anomalies ({sensorWarnings.length})
-      </div>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '0.45rem', maxHeight: '210px', overflowY: 'auto' }}>
-        {sensorWarnings.slice(0, 6).map((w, idx) => (
-          <div key={`${w.code}-${idx}`} className="gpi-cmd-warn-item">
-            <span className="badge badge-amber">{w.code}</span>
-            <p>{w.message}</p>
-          </div>
-        ))}
+      {/* Compact Data Integrity Status Indicator */}
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          flexWrap: 'wrap',
+          gap: '0.5rem',
+          padding: '0.6rem 0.75rem',
+          borderRadius: '8px',
+          background: 'rgba(255, 255, 255, 0.03)',
+          border: '1px solid var(--border-subtle)',
+        }}
+      >
+        <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem', flexWrap: 'wrap' }}>
+          {scientificWarningsCount > 0 ? (
+            <ShieldAlert size={15} style={{ color: 'var(--accent-amber)', flexShrink: 0 }} />
+          ) : (
+            <ShieldCheck size={15} style={{ color: 'var(--accent-emerald)', flexShrink: 0 }} />
+          )}
+          <span style={{ fontSize: '0.78rem', fontWeight: 500 }}>Data Integrity:</span>
+          <span className={`badge ${scientificWarningsCount > 0 ? 'badge-amber' : 'badge-emerald'}`}>
+            {scientificWarningsCount > 0
+              ? `${sensorWarnings.length} Survey Anomalies · ${scientificWarningsCount} Scientific Findings`
+              : '0 Warnings'}
+          </span>
+        </div>
+        <Link
+          to="/bias-engine"
+          style={{
+            fontFamily: 'var(--font-mono)',
+            fontSize: '0.72rem',
+            color: 'var(--accent-cyan)',
+            textDecoration: 'none',
+          }}
+        >
+          Inspect audit &rarr;
+        </Link>
       </div>
     </Card>
   );

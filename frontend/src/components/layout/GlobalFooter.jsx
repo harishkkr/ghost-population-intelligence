@@ -22,6 +22,8 @@ export default function GlobalFooter() {
             <div className="kpi-label">Intelligence</div>
             <ul className="gpi-footer-list">
               <li><Link to="/observatory">3D Observatory</Link></li>
+              <li><Link to="/live-monitoring">Live Monitoring</Link></li>
+              <li><Link to="/command-center">Command Center</Link></li>
               <li><Link to="/bias-engine">Bias Engine</Link></li>
               <li><Link to="/psi-vs-p">ψ vs p Analysis</Link></li>
               <li><Link to="/field-audit">Field Audit</Link></li>

@@ -1,8 +1,8 @@
-// Reusable WebSocket client for future backend authority stream.
-// Target endpoint: ws://localhost:8000/ws/authority
-// Fails gracefully when the endpoint is absent without aggressive reconnect loops.
+// Reusable WebSocket client for optional backend authority stream.
+// Target endpoint configured via VITE_AUTHORITY_WS_URL (none by default).
+// Fails gracefully when the endpoint is absent without noisy console errors.
 
-const DEFAULT_WS_URL = 'ws://localhost:8000/ws/authority';
+const DEFAULT_WS_URL = (import.meta.env.VITE_AUTHORITY_WS_URL || '').trim();
 
 export function createAuthoritySocket({
   url = DEFAULT_WS_URL,
@@ -20,6 +20,10 @@ export function createAuthoritySocket({
   };
 
   const connect = () => {
+    if (!url) {
+      emitStatus('unavailable', 'Authority stream not configured; using Local Simulation');
+      return;
+    }
     if (typeof window === 'undefined' || !('WebSocket' in window)) {
       emitStatus('unavailable', 'WebSocket API unsupported in this browser');
       return;
@@ -64,7 +68,7 @@ export function createAuthoritySocket({
       }
       if (attempts < MAX_AUTO_ATTEMPTS) {
         attempts += 1;
-        emitStatus('unavailable', 'Endpoint ws://localhost:8000/ws/authority not active; using Local Simulation');
+        emitStatus('unavailable', 'Authority endpoint not active; using Local Simulation');
       } else {
         emitStatus('unavailable', 'Endpoint unavailable; Local Simulation active');
       }

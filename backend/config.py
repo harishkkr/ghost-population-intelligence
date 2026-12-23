@@ -2,14 +2,16 @@
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 
 # Project root is the parent of the backend package directory.
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
-# Source data paths. The specification expects data/raw/, while this workspace
-# currently places the original untouched CSV files in datasets/.
-RAW_DATA_PRIMARY = PROJECT_ROOT / "data" / "raw"
+# Source data paths. Configurable via GPI_RAW_DATA_DIR environment variable;
+# otherwise prefers data/raw/ and falls back to datasets/ in the workspace.
+_ENV_RAW_DIR = os.environ.get("GPI_RAW_DATA_DIR", "").strip()
+RAW_DATA_PRIMARY = Path(_ENV_RAW_DIR) if _ENV_RAW_DIR else (PROJECT_ROOT / "data" / "raw")
 RAW_DATA_FALLBACK = PROJECT_ROOT / "datasets"
 
 CLEANED_DATA_DIR = PROJECT_ROOT / "data" / "cleaned"
@@ -119,9 +121,17 @@ VALID_TIMES_OF_DAY: tuple[str, ...] = ("dawn", "day", "night")
 def resolve_raw_data_dir() -> tuple[Path, bool]:
     """Return (directory_path, used_fallback_flag).
 
-    Prefers ``data/raw/`` when it contains at least one expected CSV file;
-    otherwise falls back to ``datasets/`` without moving or altering originals.
+    Prefers ``GPI_RAW_DATA_DIR`` (if set) or ``data/raw/`` when it contains
+    at least one expected CSV file; otherwise falls back to ``datasets/``
+    without moving or altering originals.
     """
+    if _ENV_RAW_DIR:
+        if RAW_DATA_PRIMARY.exists() and any((RAW_DATA_PRIMARY / f).exists() for f in EXPECTED_FILES):
+            return RAW_DATA_PRIMARY, False
+        raise FileNotFoundError(
+            f"GPI_RAW_DATA_DIR='{RAW_DATA_PRIMARY}' does not contain expected source CSV files."
+        )
+
     if RAW_DATA_PRIMARY.exists():
         found_primary = any((RAW_DATA_PRIMARY / f).exists() for f in EXPECTED_FILES)
         if found_primary:

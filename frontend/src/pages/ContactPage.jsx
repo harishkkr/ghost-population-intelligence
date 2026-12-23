@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { CheckCircle2, Info } from 'lucide-react';
 import Card from '../components/ui/Card';
 import Button from '../components/ui/Button';
+import { API_ORIGIN } from '../api/client';
 
 const INITIAL_FORM = {
   name: '',
@@ -146,14 +147,28 @@ export default function ContactPage() {
             <Info size={18} style={{ color: 'var(--accent-cyan)', marginTop: '0.2rem', flexShrink: 0 }} />
             <div className="gpi-prose">
               <p>
-                This application runs as a local ecological intelligence workbench backed by FastAPI
-                (<code>127.0.0.1:8000</code>) and Vite (<code>127.0.0.1:5173</code>).
+                This application is running at <code>{window.location.origin}</code>{' '}
+                connected to the FastAPI scientific backend (
+                <code>{API_ORIGIN || window.location.origin}</code>).
               </p>
               <p style={{ marginTop: '0.75rem' }}>
-                No external email relay or contact POST API is configured in this repository. All
-                analytical endpoints (<code>/api/overview</code>, <code>/api/coefficients</code>,{' '}
-                <code>/api/sites</code>, <code>/api/ranking</code>, <code>/api/trajectories</code>)
-                are documented at <code>http://127.0.0.1:8000/docs</code>.
+                This contact form is a <strong>client-side validation preview only</strong>: no
+                external email relay or <code>POST /api/contact</code> endpoint is configured in this
+                repository, so inquiries are not transmitted or stored on a server.
+              </p>
+              <p style={{ marginTop: '0.75rem' }}>
+                All verified ecological endpoints (<code>/api/health</code>, <code>/api/overview</code>,{' '}
+                <code>/api/coefficients</code>, <code>/api/sites</code>, <code>/api/ranking</code>,{' '}
+                <code>/api/trajectories</code>) are documented at{' '}
+                <a
+                  href={`${API_ORIGIN || ''}/docs`}
+                  target="_blank"
+                  rel="noreferrer"
+                  style={{ color: 'var(--accent-emerald)', textDecoration: 'underline' }}
+                >
+                  {API_ORIGIN ? `${API_ORIGIN}/docs` : '/docs'}
+                </a>
+                .
               </p>
             </div>
           </div>
