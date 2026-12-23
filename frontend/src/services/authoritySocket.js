@@ -1,29 +1,26 @@
-// Reusable WebSocket client for optional backend authority stream.
-// Target endpoint configured via VITE_AUTHORITY_WS_URL (none by default).
-// Fails gracefully when the endpoint is absent without noisy console errors.
+// Reusable WebSocket client for Command Center backend authority stream.
+// Connects to /ws/authority (via Vite proxy locally or VITE_API_BASE_URL in production).
+// Fails gracefully when the backend is offline without aggressive reconnect loops.
 
-const DEFAULT_WS_URL = (import.meta.env.VITE_AUTHORITY_WS_URL || '').trim();
+import { wsUrl } from '../api/client';
 
 export function createAuthoritySocket({
-  url = DEFAULT_WS_URL,
+  url,
   onStatusChange,
   onMessage,
 } = {}) {
+  const targetUrl = url || (import.meta.env.VITE_AUTHORITY_WS_URL || '').trim() || wsUrl('/ws/authority');
   let ws = null;
   let closedManually = false;
   let retryTimeout = null;
   let attempts = 0;
-  const MAX_AUTO_ATTEMPTS = 1; // Do not spam reconnects when backend WS is not implemented
+  const MAX_AUTO_ATTEMPTS = 1;
 
   const emitStatus = (status, detail = '') => {
-    if (onStatusChange) onStatusChange({ status, detail, url });
+    if (onStatusChange) onStatusChange({ status, detail, url: targetUrl });
   };
 
   const connect = () => {
-    if (!url) {
-      emitStatus('unavailable', 'Authority stream not configured; using Local Simulation');
-      return;
-    }
     if (typeof window === 'undefined' || !('WebSocket' in window)) {
       emitStatus('unavailable', 'WebSocket API unsupported in this browser');
       return;
@@ -33,10 +30,10 @@ export function createAuthoritySocket({
     }
 
     closedManually = false;
-    emitStatus('connecting', `Probing ${url}...`);
+    emitStatus('connecting', `Connecting to ${targetUrl}...`);
 
     try {
-      ws = new WebSocket(url);
+      ws = new WebSocket(targetUrl);
     } catch (err) {
       emitStatus('unavailable', String(err));
       return;
@@ -68,7 +65,7 @@ export function createAuthoritySocket({
       }
       if (attempts < MAX_AUTO_ATTEMPTS) {
         attempts += 1;
-        emitStatus('unavailable', 'Authority endpoint not active; using Local Simulation');
+        emitStatus('unavailable', 'Backend WebSocket unavailable; using Local Simulation');
       } else {
         emitStatus('unavailable', 'Endpoint unavailable; Local Simulation active');
       }

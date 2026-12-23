@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
-import { AlertCircle, Eye, EyeOff, Lock, LogIn, Mail } from 'lucide-react';
+import { AlertCircle, Eye, EyeOff, Info, Lock, LogIn, Mail } from 'lucide-react';
 import AuthLayout from '../components/auth/AuthLayout';
 import { useAuth } from '../context/AuthContext';
 
 export default function LoginPage() {
-  const { signIn, resendConfirmation, isAuthenticated, isSupabaseConfigured } = useAuth();
+  const { signIn, isAuthenticated } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
   const redirectTarget = location.state?.from?.pathname || '/command-center';
@@ -15,11 +15,7 @@ export default function LoginPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(true);
   const [submitting, setSubmitting] = useState(false);
-  const [resending, setResending] = useState(false);
-  const [unconfirmedEmail, setUnconfirmedEmail] = useState('');
-  const [resendMsg, setResendMsg] = useState('');
   const [errorMsg, setErrorMsg] = useState('');
-  const [errorHint, setErrorHint] = useState('');
 
   if (isAuthenticated) {
     return <Navigate to={redirectTarget} replace />;
@@ -28,9 +24,6 @@ export default function LoginPage() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setErrorMsg('');
-    setErrorHint('');
-    setUnconfirmedEmail('');
-    setResendMsg('');
 
     const cleanEmail = email.trim().toLowerCase();
     if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
@@ -46,96 +39,40 @@ export default function LoginPage() {
     try {
       const { data, error } = await signIn({ email: cleanEmail, password, rememberMe });
       if (error) {
-        const msg = error.message || 'Authentication failed.';
-        const lower = msg.toLowerCase();
-        if (error.code === 'email_not_confirmed' || lower.includes('email not confirmed')) {
-          setErrorMsg('Email not confirmed. Please verify your email address before logging in.');
-          setUnconfirmedEmail(cleanEmail);
-        } else if (error.code === 'invalid_credentials' || lower.includes('invalid login credentials')) {
-          setErrorMsg(msg);
-          setErrorHint(
-            'Verify your email and password, use "Forgot password?" to reset it, or confirm your inbox verification link if you just signed up.'
-          );
-        } else {
-          setErrorMsg(msg);
-        }
+        setErrorMsg(error.message || 'Demo login failed.');
       } else if (data?.session) {
         navigate(redirectTarget, { replace: true });
-      } else {
-        setErrorMsg('No active session was returned by Supabase.');
       }
     } catch (err) {
-      setErrorMsg(err?.message || 'Unable to complete sign-in.');
+      setErrorMsg(err?.message || 'Unable to start demo session.');
     } finally {
       setSubmitting(false);
-    }
-  };
-
-  const handleResend = async () => {
-    if (!unconfirmedEmail) return;
-    setResending(true);
-    setResendMsg('');
-    try {
-      const { error } = await resendConfirmation(unconfirmedEmail);
-      if (error) {
-        setErrorMsg(error.message || 'Unable to resend confirmation email.');
-      } else {
-        setResendMsg(`Confirmation link re-sent to ${unconfirmedEmail}.`);
-      }
-    } catch (err) {
-      setErrorMsg(err?.message || 'Unable to resend confirmation email.');
-    } finally {
-      setResending(false);
     }
   };
 
   return (
     <AuthLayout>
       <div className="gpi-auth-card-head">
-        <span className="eyebrow">OPERATOR AUTHENTICATION</span>
+        <span className="eyebrow">DEMO OPERATOR ACCESS</span>
         <h2>Welcome Back</h2>
-        <p>Sign in to access Wildlife Command Center &amp; Live Surveillance.</p>
+        <p>Start a temporary demonstration session for Wildlife Command Center &amp; Live Surveillance.</p>
       </div>
 
-      {!isSupabaseConfigured && (
-        <div className="gpi-auth-alert is-warn">
-          <AlertCircle size={16} />
-          <div>
-            <strong>Supabase Auth Not Configured</strong>
-            <p>
-              Set <code>VITE_SUPABASE_URL</code> and <code>VITE_SUPABASE_PUBLISHABLE_KEY</code> in{' '}
-              <code>frontend/.env</code> (see <code>frontend/.env.example</code>) to enable real
-              login.
-            </p>
-          </div>
+      <div className="gpi-auth-alert is-success" style={{ marginBottom: '1rem' }}>
+        <Info size={16} style={{ flexShrink: 0, marginTop: '0.1rem' }} />
+        <div>
+          <strong>Public Demo Mode</strong>
+          <p>
+            Enter any valid email and non-empty password for temporary demonstration access.
+            Passwords are never stored.
+          </p>
         </div>
-      )}
+      </div>
 
       {errorMsg && (
-        <div className="gpi-auth-alert is-error" role="alert" style={{ flexDirection: 'column' }}>
-          <div style={{ display: 'flex', gap: '0.6rem', alignItems: 'flex-start' }}>
-            <AlertCircle size={16} style={{ flexShrink: 0, marginTop: '0.1rem' }} />
-            <div>
-              <span>{errorMsg}</span>
-              {errorHint && <p style={{ fontSize: '0.76rem', opacity: 0.9 }}>{errorHint}</p>}
-            </div>
-          </div>
-          {unconfirmedEmail && (
-            <button
-              type="button"
-              className="gpi-btn gpi-btn-secondary"
-              onClick={handleResend}
-              disabled={resending}
-              style={{ marginTop: '0.4rem', width: '100%' }}
-            >
-              {resending ? 'Resending...' : 'Resend Confirmation Email'}
-            </button>
-          )}
-          {resendMsg && (
-            <div style={{ fontSize: '0.76rem', color: '#69D99A', marginTop: '0.25rem' }}>
-              {resendMsg}
-            </div>
-          )}
+        <div className="gpi-auth-alert is-error" role="alert">
+          <AlertCircle size={16} style={{ flexShrink: 0, marginTop: '0.1rem' }} />
+          <span>{errorMsg}</span>
         </div>
       )}
 
@@ -166,7 +103,7 @@ export default function LoginPage() {
               autoComplete="current-password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="Enter your password"
+              placeholder="Enter any password"
               required
             />
             <button
@@ -187,7 +124,7 @@ export default function LoginPage() {
               checked={rememberMe}
               onChange={(e) => setRememberMe(e.target.checked)}
             />
-            <span>Remember me</span>
+            <span>Keep demo session in tab</span>
           </label>
 
           <Link to="/forgot-password" className="gpi-auth-link">
@@ -201,7 +138,7 @@ export default function LoginPage() {
           disabled={submitting}
         >
           <LogIn size={16} />
-          <span>{submitting ? 'Authenticating...' : 'Login'}</span>
+          <span>{submitting ? 'Entering Command Center...' : 'Login (Demo)'}</span>
         </button>
       </form>
 

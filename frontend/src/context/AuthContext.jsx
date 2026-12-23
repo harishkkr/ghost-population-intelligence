@@ -1,130 +1,98 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
-import { isSupabaseConfigured, supabase, supabaseConfigError } from '../lib/supabase';
 
+const DEMO_SESSION_KEY = 'gpi_demo_session_v1';
 const AuthContext = createContext(null);
 
+function readStoredDemoSession() {
+  try {
+    const raw = sessionStorage.getItem(DEMO_SESSION_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    return parsed?.user?.email ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
 export function AuthProvider({ children }) {
-  const [session, setSession] = useState(null);
-  const [user, setUser] = useState(null);
-  const [loading, setLoading] = useState(isSupabaseConfigured);
+  const [session, setSession] = useState(() => readStoredDemoSession());
+  const [loading, setLoading] = useState(false);
 
   useEffect(() => {
-    if (!isSupabaseConfigured || !supabase) {
-      setLoading(false);
-      return undefined;
-    }
-
-    let mounted = true;
-    supabase.auth.getSession().then(({ data }) => {
-      if (!mounted) return;
-      setSession(data?.session ?? null);
-      setUser(data?.session?.user ?? null);
-      setLoading(false);
-    });
-
-    const { data: listener } = supabase.auth.onAuthStateChange((_event, nextSession) => {
-      if (!mounted) return;
-      setSession(nextSession ?? null);
-      setUser(nextSession?.user ?? null);
-      setLoading(false);
-    });
-
-    return () => {
-      mounted = false;
-      listener?.subscription?.unsubscribe();
-    };
+    setLoading(false);
   }, []);
 
-  const signIn = async ({ email, password, rememberMe = true }) => {
-    if (!isSupabaseConfigured || !supabase) {
-      return {
-        error: {
-          message:
-            'Supabase Auth is not configured. Set VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY in frontend/.env.',
+  const createDemoSession = ({ email, fullName }) => {
+    const nextSession = {
+      mode: 'demo',
+      createdAt: new Date().toISOString(),
+      user: {
+        email,
+        user_metadata: {
+          full_name: fullName || email.split('@')[0],
         },
-      };
+        role: 'Demo Operator',
+      },
+    };
+    sessionStorage.setItem(DEMO_SESSION_KEY, JSON.stringify(nextSession));
+    setSession(nextSession);
+    return { data: { session: nextSession, user: nextSession.user }, error: null };
+  };
+
+  const signIn = async ({ email, password }) => {
+    const cleanEmail = (email || '').trim().toLowerCase();
+    if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      return { data: null, error: { message: 'Please enter a valid email address.' } };
     }
-    const result = await supabase.auth.signInWithPassword({ email, password });
-    if (!result.error && !rememberMe) {
-      sessionStorage.setItem('gpi_ephemeral_session', '1');
-    } else {
-      sessionStorage.removeItem('gpi_ephemeral_session');
+    if (!password) {
+      return { data: null, error: { message: 'Please enter a non-empty password.' } };
     }
-    return result;
+    // Temporary demo session only; password is never stored or transmitted.
+    return createDemoSession({ email: cleanEmail });
   };
 
   const signUp = async ({ fullName, email, password }) => {
-    if (!isSupabaseConfigured || !supabase) {
-      return {
-        error: {
-          message:
-            'Supabase Auth is not configured. Set VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY in frontend/.env.',
-        },
-      };
+    const cleanEmail = (email || '').trim().toLowerCase();
+    if (!fullName || fullName.trim().length < 2) {
+      return { data: null, error: { message: 'Please enter your full name.' } };
     }
-    return supabase.auth.signUp({
-      email,
-      password,
-      options: {
-        data: { full_name: fullName },
-        emailRedirectTo: `${window.location.origin}/command-center`,
-      },
-    });
-  };
-
-  const resendConfirmation = async (email) => {
-    if (!isSupabaseConfigured || !supabase) {
-      return {
-        error: {
-          message:
-            'Supabase Auth is not configured. Set VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY in frontend/.env.',
-        },
-      };
+    if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      return { data: null, error: { message: 'Please enter a valid email address.' } };
     }
-    return supabase.auth.resend({
-      type: 'signup',
-      email,
-      options: {
-        emailRedirectTo: `${window.location.origin}/command-center`,
-      },
-    });
+    if (!password) {
+      return { data: null, error: { message: 'Please enter a non-empty password.' } };
+    }
+    return createDemoSession({ email: cleanEmail, fullName: fullName.trim() });
   };
 
   const resetPassword = async (email) => {
-    if (!isSupabaseConfigured || !supabase) {
-      return { error: { message: supabaseConfigError } };
+    const cleanEmail = (email || '').trim().toLowerCase();
+    if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      return { error: { message: 'Please enter a valid email address.' } };
     }
-    return supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: `${window.location.origin}/reset-password`,
-    });
+    return { error: null };
   };
 
   const updatePassword = async (newPassword) => {
-    if (!isSupabaseConfigured || !supabase) {
-      return { error: { message: supabaseConfigError } };
+    if (!newPassword || newPassword.length < 6) {
+      return { error: { message: 'Password must be at least 6 characters.' } };
     }
-    return supabase.auth.updateUser({ password: newPassword });
+    return { error: null };
   };
 
   const signOut = async () => {
-    sessionStorage.removeItem('gpi_ephemeral_session');
-    if (supabase) {
-      await supabase.auth.signOut();
-    }
+    sessionStorage.removeItem(DEMO_SESSION_KEY);
     setSession(null);
-    setUser(null);
   };
 
   const value = {
     session,
-    user,
+    user: session?.user ?? null,
     loading,
     isAuthenticated: Boolean(session?.user),
-    isSupabaseConfigured,
-    accessToken: session?.access_token ?? null,
+    isDemoAuth: true,
     signIn,
     signUp,
-    resendConfirmation,
     resetPassword,
     updatePassword,
     signOut,

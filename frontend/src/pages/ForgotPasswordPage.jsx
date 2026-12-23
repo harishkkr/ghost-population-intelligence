@@ -1,22 +1,22 @@
 import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { AlertCircle, CheckCircle2, KeyRound, Mail } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Info, KeyRound, Mail } from 'lucide-react';
 import AuthLayout from '../components/auth/AuthLayout';
 import { useAuth } from '../context/AuthContext';
 
 export default function ForgotPasswordPage() {
-  const { resetPassword, isSupabaseConfigured } = useAuth();
+  const { resetPassword } = useAuth();
   const [email, setEmail] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState('');
-  const [sentMsg, setSentMsg] = useState('');
+  const [readyMsg, setReadyMsg] = useState('');
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     setErrorMsg('');
-    setSentMsg('');
+    setReadyMsg('');
 
-    const cleanEmail = email.trim();
+    const cleanEmail = email.trim().toLowerCase();
     if (!cleanEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
       setErrorMsg('Please enter a valid email address.');
       return;
@@ -26,12 +26,12 @@ export default function ForgotPasswordPage() {
     try {
       const { error } = await resetPassword(cleanEmail);
       if (error) {
-        setErrorMsg(error.message || 'Unable to send reset link.');
+        setErrorMsg(error.message || 'Unable to process demo recovery.');
       } else {
-        setSentMsg(`Password reset instructions sent to ${cleanEmail}.`);
+        setReadyMsg(
+          `Demo mode does not store passwords or send emails. You can sign in directly with ${cleanEmail} and any password, or preview the Reset Password page below.`
+        );
       }
-    } catch (err) {
-      setErrorMsg(err?.message || 'Unable to send reset link.');
     } finally {
       setSubmitting(false);
     }
@@ -40,23 +40,17 @@ export default function ForgotPasswordPage() {
   return (
     <AuthLayout>
       <div className="gpi-auth-card-head">
-        <span className="eyebrow">CREDENTIAL RECOVERY</span>
+        <span className="eyebrow">DEMO CREDENTIAL RECOVERY</span>
         <h2>Reset Password</h2>
-        <p>Receive a secure Supabase password recovery link by email.</p>
+        <p>Demo access uses temporary browser sessions with no stored passwords.</p>
       </div>
 
-      {!isSupabaseConfigured && (
-        <div className="gpi-auth-alert is-warn">
-          <AlertCircle size={16} />
-          <div>
-            <strong>Supabase Auth Not Configured</strong>
-            <p>
-              Configure <code>VITE_SUPABASE_URL</code> and <code>VITE_SUPABASE_PUBLISHABLE_KEY</code> in{' '}
-              <code>frontend/.env</code> to enable password recovery.
-            </p>
-          </div>
-        </div>
-      )}
+      <div className="gpi-auth-alert is-success" style={{ marginBottom: '1rem' }}>
+        <Info size={16} style={{ flexShrink: 0, marginTop: '0.1rem' }} />
+        <span>
+          Public Demo Mode: No email is sent and no password is stored on a server.
+        </span>
+      </div>
 
       {errorMsg && (
         <div className="gpi-auth-alert is-error" role="alert">
@@ -65,13 +59,15 @@ export default function ForgotPasswordPage() {
         </div>
       )}
 
-      {sentMsg ? (
-        <div className="gpi-auth-alert is-success" role="status">
-          <CheckCircle2 size={18} />
-          <div>
-            <strong>Recovery Email Sent</strong>
-            <p>{sentMsg}</p>
+      {readyMsg ? (
+        <div className="gpi-auth-alert is-success" role="status" style={{ flexDirection: 'column' }}>
+          <div style={{ display: 'flex', gap: '0.6rem', alignItems: 'flex-start' }}>
+            <CheckCircle2 size={18} style={{ flexShrink: 0, marginTop: '0.1rem' }} />
+            <p style={{ margin: 0 }}>{readyMsg}</p>
           </div>
+          <Link to="/reset-password" className="gpi-auth-link-strong" style={{ marginTop: '0.45rem' }}>
+            Open Demo Reset Page &rarr;
+          </Link>
         </div>
       ) : (
         <form onSubmit={handleSubmit} className="gpi-auth-form" noValidate>
@@ -93,13 +89,13 @@ export default function ForgotPasswordPage() {
 
           <button type="submit" className="gpi-auth-submit-btn" disabled={submitting}>
             <KeyRound size={16} />
-            <span>{submitting ? 'Sending Link...' : 'Send Reset Link'}</span>
+            <span>{submitting ? 'Checking...' : 'Continue (Demo)'}</span>
           </button>
         </form>
       )}
 
       <div className="gpi-auth-footer-link">
-        <span>Remembered your password?</span>{' '}
+        <span>Ready to sign in?</span>{' '}
         <Link to="/login" className="gpi-auth-link-strong">
           Back to Login
         </Link>

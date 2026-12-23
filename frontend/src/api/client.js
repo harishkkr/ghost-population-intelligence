@@ -1,5 +1,3 @@
-import { isSupabaseConfigured, supabase } from '../lib/supabase';
-
 export const API_ORIGIN = (import.meta.env.VITE_API_BASE_URL || '')
   .trim()
   .replace(/\/+$/, '');
@@ -20,20 +18,8 @@ export function wsUrl(path) {
   return `${proto}//${window.location.host}${clean}`;
 }
 
-export async function getAuthHeaders() {
-  if (!isSupabaseConfigured || !supabase) return {};
-  try {
-    const { data } = await supabase.auth.getSession();
-    const token = data?.session?.access_token;
-    return token ? { Authorization: `Bearer ${token}` } : {};
-  } catch {
-    return {};
-  }
-}
-
 async function fetchJson(path) {
-  const headers = await getAuthHeaders();
-  const res = await fetch(apiUrl(path), { headers });
+  const res = await fetch(apiUrl(path));
   if (!res.ok) {
     const text = await res.text();
     throw new Error(`API ${path} failed (${res.status}): ${text}`);

@@ -1,5 +1,7 @@
 """FastAPI backend exposing real Phase 1 & Phase 2 outputs.
 
+Public demonstration API: endpoints are publicly accessible without JWT/Supabase
+authentication (frontend login is a lightweight demo access gate only).
 Strictly label-free: reference_occupancy_isolated.csv is never loaded or served.
 Run with:
     uvicorn backend.api.app:app --reload --port 8000
@@ -15,14 +17,9 @@ from pathlib import Path
 from typing import Any
 
 import pandas as pd
-from fastapi import Depends, FastAPI, HTTPException, Query
+from fastapi import FastAPI, HTTPException, Query
 from fastapi.middleware.cors import CORSMiddleware
 
-from backend.auth import (
-    is_supabase_backend_configured,
-    optional_or_enforced_user,
-    require_authenticated_user,
-)
 from backend.config import CLEANED_DATA_DIR, MODEL_READY_DIR, PROJECT_ROOT, REPORTS_DIR
 from backend.monitoring.router import router as monitoring_router
 from backend.ranking.audit_ranker import (
@@ -173,21 +170,8 @@ def health() -> dict[str, Any]:
         "sites_count": int(len(data["sites"])),
         "species_count": int(len(data["species"])),
         "unit_estimates_count": int(len(data["units"])),
-        "auth_configured": is_supabase_backend_configured(),
+        "mode": "public_demo",
     }
-
-
-@app.get("/api/auth/status")
-def auth_status() -> dict[str, Any]:
-    return {
-        "supabase_configured": is_supabase_backend_configured(),
-        "auth_required": is_supabase_backend_configured(),
-    }
-
-
-@app.get("/api/auth/me")
-def auth_me(user: dict[str, Any] = Depends(require_authenticated_user)) -> dict[str, Any]:
-    return {"authenticated": True, "user": user}
 
 
 def _enrich_warning(w: dict[str, Any]) -> dict[str, Any]:
@@ -278,9 +262,7 @@ def overview() -> dict[str, Any]:
 
 
 @app.get("/api/coefficients")
-def coefficients(
-    _user: dict[str, Any] | None = Depends(optional_or_enforced_user),
-) -> dict[str, Any]:
+def coefficients() -> dict[str, Any]:
     data = _load_artifacts()
     return {
         "psi_coefficients": data["psi_coef"].to_dict(orient="records"),
@@ -289,10 +271,7 @@ def coefficients(
 
 
 @app.get("/api/sites")
-def list_sites(
-    region: str | None = Query(default=None),
-    _user: dict[str, Any] | None = Depends(optional_or_enforced_user),
-) -> dict[str, Any]:
+def list_sites(region: str | None = Query(default=None)) -> dict[str, Any]:
     data = _load_artifacts()
     df = data["site_ranking"].copy()
     if region and region.upper() != "ALL":
@@ -304,10 +283,7 @@ def list_sites(
 
 
 @app.get("/api/sites/{site_id}")
-def site_detail(
-    site_id: str,
-    _user: dict[str, Any] | None = Depends(optional_or_enforced_user),
-) -> dict[str, Any]:
+def site_detail(site_id: str) -> dict[str, Any]:
     data = _load_artifacts()
     sid = site_id.strip().upper()
     site_row = data["site_ranking"].loc[data["site_ranking"]["site_id"] == sid]
@@ -328,7 +304,6 @@ def site_detail(
 def dynamic_ranking(
     budget: int = Query(default=40, ge=0, le=500),
     region: str = Query(default="ALL"),
-    _user: dict[str, Any] | None = Depends(optional_or_enforced_user),
 ) -> dict[str, Any]:
     """Dynamically solve exact 0-1 knapsack site selection for any budget."""
     data = _load_artifacts()
@@ -363,7 +338,6 @@ def trajectories(
     status: str = Query(default="ALL"),
     species_id: str = Query(default="ALL"),
     limit: int = Query(default=150, ge=1, le=1200),
-    _user: dict[str, Any] | None = Depends(optional_or_enforced_user),
 ) -> dict[str, Any]:
     data = _load_artifacts()
     df = data["trajectories"].copy()

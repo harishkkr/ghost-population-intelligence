@@ -6,11 +6,10 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from fastapi import APIRouter, Depends, HTTPException, WebSocket, WebSocketDisconnect
+from fastapi import APIRouter, HTTPException, WebSocket, WebSocketDisconnect
 from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
-from backend.auth import optional_or_enforced_user
 from .audio_classifier import classify_audio_segment, get_audio_status
 from .pairing import create_pairing_session, get_pairing_session
 from .vision_detector import get_vision_status, process_camera_frame
@@ -47,9 +46,7 @@ def monitoring_status() -> dict[str, Any]:
 
 
 @router.post("/api/monitoring/pair/create")
-def create_phone_pair(
-    _user: dict[str, Any] | None = Depends(optional_or_enforced_user),
-) -> dict[str, Any]:
+def create_phone_pair() -> dict[str, Any]:
     """Generate a temporary 15-minute pairing code for Android phone camera streaming."""
     return create_pairing_session()
 
@@ -227,3 +224,27 @@ async def monitoring_websocket(websocket: WebSocket, code: str | None = None) ->
     finally:
         if sess:
             sess.viewer_sockets.discard(websocket)
+
+
+@router.websocket("/ws/authority")
+async def authority_websocket(websocket: WebSocket) -> None:
+    """Command Center telemetry/status WebSocket stream."""
+    await websocket.accept()
+    await websocket.send_json(
+        {
+            "type": "authority_status",
+            "mode": "public_demo",
+            "status": "CONNECTED",
+            "timestamp": datetime.now(timezone.utc).isoformat(),
+            "monitoring": monitoring_status(),
+        }
+    )
+    try:
+        while True:
+            msg = await websocket.receive_json()
+            if msg.get("type") == "ping":
+                await websocket.send_json(
+                    {"type": "pong", "timestamp": datetime.now(timezone.utc).isoformat()}
+                )
+    except WebSocketDisconnect:
+        pass

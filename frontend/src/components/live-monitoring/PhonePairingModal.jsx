@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { QRCodeSVG } from 'qrcode.react';
-import { apiUrl, getAuthHeaders } from '../../api/client';
+import { apiUrl } from '../../api/client';
 
 export default function PhonePairingModal({
   isOpen,
@@ -19,8 +19,7 @@ export default function PhonePairingModal({
     setLoading(true);
     setError('');
     try {
-      const headers = await getAuthHeaders();
-      const res = await fetch(apiUrl('/monitoring/pair/create'), { method: 'POST', headers });
+      const res = await fetch(apiUrl('/monitoring/pair/create'), { method: 'POST' });
       if (!res.ok) {
         throw new Error(`HTTP ${res.status}`);
       }

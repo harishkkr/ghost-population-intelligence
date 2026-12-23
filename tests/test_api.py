@@ -1,4 +1,4 @@
-"""API tests for the Ghost Population Intelligence FastAPI backend."""
+"""API tests for the Ghost Population Intelligence FastAPI backend (public demo mode)."""
 
 from __future__ import annotations
 
@@ -23,56 +23,39 @@ def test_health_and_overview() -> None:
     ov = r_ov.json()
     assert len(ov["wave_summary"]) == 4
     assert "ghost_candidate_low_detectability" in ov["status_breakdown"]
-
-
-def _auth_headers_if_needed() -> dict[str, str]:
-    import time
-    import jwt as pyjwt
-    from backend import auth as auth_mod
-
-    if not (auth_mod.GPI_REQUIRE_AUTH or auth_mod.is_supabase_backend_configured()):
-        return {}
-    if not auth_mod.SUPABASE_JWT_SECRET:
-        auth_mod.SUPABASE_JWT_SECRET = "test-only-jwt-secret-key-32bytes!"
-    claims = {
-        "sub": "test-user",
-        "email": "test@reserve.org",
-        "aud": "authenticated",
-        "exp": int(time.time()) + 3600,
-    }
-    if auth_mod.SUPABASE_URL:
-        claims["iss"] = f"{auth_mod.SUPABASE_URL}/auth/v1"
-    tok = pyjwt.encode(
-        claims,
-        auth_mod.SUPABASE_JWT_SECRET,
-        algorithm="HS256",
-    )
-    return {"Authorization": f"Bearer {tok}"}
+    assert len(ov["warnings"]) == 18
 
 
 def test_dynamic_ranking_budgets() -> None:
-    headers = _auth_headers_if_needed()
     for b in (0, 20, 40, 80):
-        res = client.get(f"/api/ranking?budget={b}", headers=headers)
+        res = client.get(f"/api/ranking?budget={b}")
         assert res.status_code == 200
         data = res.json()
         assert data["selected_total_cost"] <= b
         assert len(data["sites"]) == 120
 
 
-def test_site_detail_and_coefficients() -> None:
-    headers = _auth_headers_if_needed()
-    res = client.get("/api/sites/SITE-115", headers=headers)
+def test_site_detail_coefficients_and_trajectories() -> None:
+    r_sites = client.get("/api/sites")
+    assert r_sites.status_code == 200
+    assert r_sites.json()["count"] == 120
+
+    res = client.get("/api/sites/SITE-115")
     assert res.status_code == 200
     detail = res.json()
     assert detail["site"]["site_id"] == "SITE-115"
     assert len(detail["trajectories_w0_w3"]) == 10
     assert len(detail["wave_units"]) == 40
 
-    r_coef = client.get("/api/coefficients", headers=headers)
+    r_coef = client.get("/api/coefficients")
     assert r_coef.status_code == 200
     assert len(r_coef.json()["psi_coefficients"]) > 0
     assert len(r_coef.json()["p_coefficients"]) > 0
+
+    r_traj = client.get("/api/trajectories?limit=50")
+    assert r_traj.status_code == 200
+    assert r_traj.json()["total_matching"] == 1200
+    assert len(r_traj.json()["items"]) == 50
 
 
 def test_monitoring_endpoints_and_ws() -> None:
@@ -107,8 +90,16 @@ def test_monitoring_endpoints_and_ws() -> None:
         pong = ws.receive_json()
         assert pong["type"] == "pong"
 
+    with client.websocket_connect("/ws/authority") as ws_auth:
+        auth_hello = ws_auth.receive_json()
+        assert auth_hello["type"] == "authority_status"
+        assert auth_hello["status"] == "CONNECTED"
+        ws_auth.send_json({"type": "ping"})
+        auth_pong = ws_auth.receive_json()
+        assert auth_pong["type"] == "pong"
+
     # Phone pairing + frame relay test
-    r_pair = client.post("/api/monitoring/pair/create", headers=_auth_headers_if_needed())
+    r_pair = client.post("/api/monitoring/pair/create")
     assert r_pair.status_code == 200
     pair_data = r_pair.json()
     code = pair_data["code"]
@@ -137,73 +128,9 @@ def test_monitoring_endpoints_and_ws() -> None:
             assert relayed["camera_id"] == f"PHONE-{code}"
 
 
-def test_auth_token_verification() -> None:
-    import time
-    import jwt as pyjwt
-    from backend import auth as auth_mod
-
-    # /api/auth/status is public
-    r_st = client.get("/api/auth/status")
-    assert r_st.status_code == 200
-    assert "supabase_configured" in r_st.json()
-
-    # /api/auth/me requires valid bearer token
-    r_unauth = client.get("/api/auth/me")
-    assert r_unauth.status_code == 401
-
-    # Verify HS256 token validation & non-admin privilege isolation
-    orig_secret = auth_mod.SUPABASE_JWT_SECRET
-    try:
-        auth_mod.SUPABASE_JWT_SECRET = "test-only-jwt-secret-key-32bytes!"
-        valid_claims = {
-            "sub": "user-123",
-            "email": "ranger@reserve.org",
-            "aud": "authenticated",
-            "exp": int(time.time()) + 3600,
-            "app_metadata": {"role": "user"},
-        }
-        if auth_mod.SUPABASE_URL:
-            valid_claims["iss"] = f"{auth_mod.SUPABASE_URL}/auth/v1"
-        valid_tok = pyjwt.encode(
-            valid_claims,
-            auth_mod.SUPABASE_JWT_SECRET,
-            algorithm="HS256",
-        )
-        r_ok = client.get("/api/auth/me", headers={"Authorization": f"Bearer {valid_tok}"})
-        assert r_ok.status_code == 200
-        body = r_ok.json()
-        assert body["authenticated"] is True
-        assert body["user"]["role"] == "observer"  # Never auto-promoted to admin
-
-        expired_tok = pyjwt.encode(
-            {
-                "sub": "user-123",
-                "email": "ranger@reserve.org",
-                "aud": "authenticated",
-                "exp": int(time.time()) - 60,
-            },
-            auth_mod.SUPABASE_JWT_SECRET,
-            algorithm="HS256",
-        )
-        r_exp = client.get("/api/auth/me", headers={"Authorization": f"Bearer {expired_tok}"})
-        assert r_exp.status_code == 401
-
-        r_bad = client.get("/api/auth/me", headers={"Authorization": "Bearer invalid.token.here"})
-        assert r_bad.status_code == 401
-
-        # Protected operational endpoint enforces JWT when Supabase is configured
-        r_sites_unauth = client.get("/api/sites")
-        assert r_sites_unauth.status_code == 401
-        r_sites_ok = client.get("/api/sites", headers={"Authorization": f"Bearer {valid_tok}"})
-        assert r_sites_ok.status_code == 200
-    finally:
-        auth_mod.SUPABASE_JWT_SECRET = orig_secret
-
-
 if __name__ == "__main__":
     test_health_and_overview()
     test_dynamic_ranking_budgets()
-    test_site_detail_and_coefficients()
+    test_site_detail_coefficients_and_trajectories()
     test_monitoring_endpoints_and_ws()
-    test_auth_token_verification()
     print("All FastAPI endpoint tests passed.")

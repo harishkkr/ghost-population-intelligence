@@ -11,7 +11,7 @@ import {
   Cpu,
 } from 'lucide-react';
 import Card from '../ui/Card';
-import { apiUrl, getAuthHeaders } from '../../api/client';
+import { apiUrl } from '../../api/client';
 
 export default function LiveCameraPanel({
   visionStatus,
@@ -245,10 +245,9 @@ export default function LiveCameraPanel({
     const imageB64 = canvas.toDataURL('image/jpeg', 0.72);
 
     try {
-      const authHeaders = await getAuthHeaders();
       const res = await fetch(apiUrl('/monitoring/camera/frame'), {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json', ...authHeaders },
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           image_b64: imageB64,
           camera_id: 'LOCAL-WEBCAM-01',

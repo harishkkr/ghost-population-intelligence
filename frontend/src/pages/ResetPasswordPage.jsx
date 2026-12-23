@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
-import { AlertCircle, CheckCircle2, Eye, EyeOff, KeyRound, Lock } from 'lucide-react';
+import { AlertCircle, CheckCircle2, Eye, EyeOff, Info, KeyRound, Lock } from 'lucide-react';
 import AuthLayout from '../components/auth/AuthLayout';
 import { useAuth } from '../context/AuthContext';
 
 export default function ResetPasswordPage() {
-  const { updatePassword, isAuthenticated, isSupabaseConfigured, loading } = useAuth();
+  const { updatePassword } = useAuth();
   const navigate = useNavigate();
 
   const [password, setPassword] = useState('');
@@ -20,8 +20,8 @@ export default function ResetPasswordPage() {
     setErrorMsg('');
     setSuccessMsg('');
 
-    if (password.length < 8) {
-      setErrorMsg('New password must be at least 8 characters long.');
+    if (password.length < 6) {
+      setErrorMsg('New password must be at least 6 characters long.');
       return;
     }
     if (password !== confirmPassword) {
@@ -33,13 +33,11 @@ export default function ResetPasswordPage() {
     try {
       const { error } = await updatePassword(password);
       if (error) {
-        setErrorMsg(error.message || 'Unable to update password.');
+        setErrorMsg(error.message || 'Unable to update demo password.');
       } else {
-        setSuccessMsg('Password updated successfully. Redirecting to Command Center...');
-        setTimeout(() => navigate('/command-center', { replace: true }), 1200);
+        setSuccessMsg('Demo password validated (not stored). Redirecting to Login...');
+        setTimeout(() => navigate('/login', { replace: true }), 1000);
       }
-    } catch (err) {
-      setErrorMsg(err?.message || 'Unable to update password.');
     } finally {
       setSubmitting(false);
     }
@@ -48,39 +46,15 @@ export default function ResetPasswordPage() {
   return (
     <AuthLayout>
       <div className="gpi-auth-card-head">
-        <span className="eyebrow">CREDENTIAL RECOVERY</span>
+        <span className="eyebrow">DEMO CREDENTIAL RECOVERY</span>
         <h2>Set New Password</h2>
-        <p>Enter a new password for your Ghost Population Intelligence account.</p>
+        <p>Demo mode validates your new password format without storing credentials.</p>
       </div>
 
-      {!isSupabaseConfigured && (
-        <div className="gpi-auth-alert is-warn">
-          <AlertCircle size={16} />
-          <div>
-            <strong>Supabase Auth Not Configured</strong>
-            <p>
-              Set <code>VITE_SUPABASE_URL</code> and <code>VITE_SUPABASE_PUBLISHABLE_KEY</code> in{' '}
-              <code>frontend/.env</code>.
-            </p>
-          </div>
-        </div>
-      )}
-
-      {isSupabaseConfigured && !loading && !isAuthenticated && !successMsg && (
-        <div className="gpi-auth-alert is-warn">
-          <AlertCircle size={16} />
-          <div>
-            <strong>Recovery Session Required</strong>
-            <p>
-              Open this page from the Supabase password-reset link sent to your email, or{' '}
-              <Link to="/forgot-password" className="gpi-auth-link-strong">
-                request a new reset link
-              </Link>
-              .
-            </p>
-          </div>
-        </div>
-      )}
+      <div className="gpi-auth-alert is-success" style={{ marginBottom: '1rem' }}>
+        <Info size={16} style={{ flexShrink: 0, marginTop: '0.1rem' }} />
+        <span>Public Demo Mode: Passwords are never persisted.</span>
+      </div>
 
       {errorMsg && (
         <div className="gpi-auth-alert is-error" role="alert">
@@ -106,7 +80,7 @@ export default function ResetPasswordPage() {
                 autoComplete="new-password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
-                placeholder="Minimum 8 characters"
+                placeholder="Minimum 6 characters"
                 required
               />
               <button
@@ -136,13 +110,9 @@ export default function ResetPasswordPage() {
             </div>
           </div>
 
-          <button
-            type="submit"
-            className="gpi-auth-submit-btn"
-            disabled={submitting || !isAuthenticated}
-          >
+          <button type="submit" className="gpi-auth-submit-btn" disabled={submitting}>
             <KeyRound size={16} />
-            <span>{submitting ? 'Updating Password...' : 'Update Password'}</span>
+            <span>{submitting ? 'Validating...' : 'Update Demo Password'}</span>
           </button>
         </form>
       )}
