@@ -7,6 +7,7 @@ import SearchModal from '../ui/SearchModal';
 import Breadcrumbs from '../ui/Breadcrumbs';
 import EcologicalScene from '../EcologicalScene';
 import SiteInspectorDrawer from '../SiteInspectorDrawer';
+import RouteErrorBoundary from '../ui/RouteErrorBoundary';
 import { useEcologicalData } from '../../context/EcologicalDataContext';
 import { WEBGL_ACTIVE_ROUTES } from '../../routes/routeConfig';
 
@@ -55,7 +56,9 @@ export default function MainLayout() {
 
       <div className="gpi-main-wrap">
         <Breadcrumbs />
-        <Outlet context={{ scrollProgressRef }} />
+        <RouteErrorBoundary>
+          <Outlet context={{ scrollProgressRef }} />
+        </RouteErrorBoundary>
         <GlobalFooter />
       </div>
 

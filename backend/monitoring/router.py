@@ -32,10 +32,30 @@ class AudioSegmentRequest(BaseModel):
 @router.get("/api/monitoring/status")
 def monitoring_status() -> dict[str, Any]:
     """Return honest status of vision AI, bioacoustic AI, and MQTT readiness."""
+    try:
+        vision = get_vision_status()
+    except Exception as exc:
+        vision = {
+            "available": False,
+            "status": "AI ENGINE OFFLINE",
+            "model": None,
+            "device": "cpu",
+            "missing_packages": [],
+            "load_error": str(exc),
+        }
+    try:
+        audio = get_audio_status()
+    except Exception as exc:
+        audio = {
+            "available": False,
+            "status": "AI AUDIO ENGINE UNAVAILABLE",
+            "missing_packages": [],
+            "error": str(exc),
+        }
     return {
         "timestamp": datetime.now(timezone.utc).isoformat(),
-        "vision": get_vision_status(),
-        "audio": get_audio_status(),
+        "vision": vision,
+        "audio": audio,
         "mqtt": {
             "connected": False,
             "status": "NOT CONNECTED",

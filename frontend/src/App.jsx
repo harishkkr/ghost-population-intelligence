@@ -4,6 +4,7 @@ import { EcologicalDataProvider } from './context/EcologicalDataContext';
 import { AuthProvider } from './context/AuthContext';
 import ProtectedRoute from './components/auth/ProtectedRoute';
 import MainLayout from './components/layout/MainLayout';
+import RouteErrorBoundary from './components/ui/RouteErrorBoundary';
 import HomePage from './pages/HomePage';
 import NotFoundPage from './pages/NotFoundPage';
 import { LoadingState } from './components/ui/StateBanner';
@@ -38,7 +39,8 @@ export default function App() {
   return (
     <AuthProvider>
       <EcologicalDataProvider>
-        <Suspense fallback={<PageFallback />}>
+        <RouteErrorBoundary>
+          <Suspense fallback={<PageFallback />}>
           <Routes>
             <Route path="/login" element={<LoginPage />} />
             <Route path="/signup" element={<SignupPage />} />
@@ -104,7 +106,8 @@ export default function App() {
             <Route path="*" element={<NotFoundPage />} />
           </Route>
           </Routes>
-        </Suspense>
+          </Suspense>
+        </RouteErrorBoundary>
       </EcologicalDataProvider>
     </AuthProvider>
   );

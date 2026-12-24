@@ -19,10 +19,27 @@ export function wsUrl(path) {
 }
 
 async function fetchJson(path) {
-  const res = await fetch(apiUrl(path));
+  const target = apiUrl(path);
+  let res;
+  try {
+    res = await fetch(target);
+  } catch {
+    throw new Error(
+      `Backend offline or unreachable (${API_ORIGIN || 'http://127.0.0.1:8000'}). Start FastAPI and refresh.`
+    );
+  }
+
   if (!res.ok) {
     const text = await res.text();
-    throw new Error(`API ${path} failed (${res.status}): ${text}`);
+    if (res.status === 401 || res.status === 403) {
+      throw new Error(`Authentication required for ${path} (HTTP ${res.status}).`);
+    }
+    if ((res.status === 500 || res.status === 502 || res.status === 504) && !text.trim().startsWith('{')) {
+      throw new Error(
+        `Backend offline or proxy error on ${path} (HTTP ${res.status}). Ensure FastAPI is running on port 8000.`
+      );
+    }
+    throw new Error(`API ${path} error (HTTP ${res.status}): ${text || res.statusText}`);
   }
   return res.json();
 }
